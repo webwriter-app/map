@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/map",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "description": "Explore geographic maps with terrain options, custom tiles, and GeoJSON support.",
   "keywords": [
     "webwriter-widget",
@@ -189,6 +189,7 @@
     "./preview/th": "./assets/preview-th.mp4",
     "./editing-config.json": "./editing-config.json",
     "./custom-elements.json": "./custom-elements.json",
+    "./schemas/*": "./schemas/*",
     "./tests/modules.*": {
       "source": "./tests/modules.test.ts",
       "default": "./dist/tests/modules.*"

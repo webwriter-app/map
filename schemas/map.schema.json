@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/map@3/schemas/map.schema.json",
+  "title": "Map content",
+  "description": "The content of a <webwriter-map>: start position, pins, coloured shapes, panning box and GeoJSON overlay. Every key is optional and a missing key takes its default; unknown keys are kept. Positions are decimal degrees written as {\"lat\": …, \"lng\": …} (north and east positive); mapBounds also takes [lat, lng], and only the geoJSON text uses GeoJSON's [lng, lat] order. The start zoom, size, base map and reader movement are attributes of the widget, not part of this block. A block whose markers is not an array, whose objects is not an object or whose geoJSON is not a string is ignored as a whole.",
+  "type": "object",
+  "properties": {
+    "initialPos": {
+      "$ref": "#/$defs/point",
+      "description": "Center of the start view. When the author pans the map in edit mode, the new center is stored here.",
+      "default": { "lat": 51, "lng": 10 }
+    },
+    "markers": {
+      "description": "Pins, drawn in the theme's accent color (red by default).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/pin" },
+      "default": []
+    },
+    "objects": {
+      "description": "Coloured shapes, keyed by their id.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/shape" },
+      "default": {}
+    },
+    "mapBounds": {
+      "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced while boundsactive is on (the default). Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "description": "A corner, as [lat, lng] or {\"lat\": …, \"lng\": …}.",
+        "oneOf": [
+          { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2 },
+          { "$ref": "#/$defs/point" }
+        ]
+      },
+      "examples": [[[47.2, 5.8], [55.1, 15.1]]]
+    },
+    "geoJSON": {
+      "description": "A GeoJSON overlay as JSON text inside the JSON (escape its quotes): a FeatureCollection, Feature or geometry with [lng, lat] coordinates. Empty: no overlay. It is drawn in one blue style without labels, popups or per-feature styles, and Point features show a broken default marker image, so use objects for coloured or labelled areas and markers for points. Text that is not valid JSON breaks the map.",
+      "type": "string",
+      "contentMediaType": "application/geo+json",
+      "default": "",
+      "examples": ["{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[2.2945,48.8584],[2.3376,48.8606]]}}"]
+    }
+  },
+  "$defs": {
+    "point": {
+      "description": "A position in decimal degrees.",
+      "type": "object",
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "description": "Latitude, -90 (south) to 90 (north).", "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "description": "Longitude, usually -180 (west) to 180 (east).", "type": "number" }
+      }
+    },
+    "pin": {
+      "description": "A pin at a position.",
+      "type": "object",
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "description": "Latitude, -90 (south) to 90 (north).", "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "description": "Longitude, usually -180 (west) to 180 (east).", "type": "number" },
+        "title": {
+          "description": "Plain text, a sentence or two, and the pin's only text, so name the place in it: the pin's popup when it is clicked (readers need allowpanning), its hover text and its entry in the list printed below the map. Avoid <, because the popup reads the text as HTML. A pin without a title opens an empty popup and is not listed.",
+          "type": "string",
+          "examples": ["Eiffel Tower (1889)"]
+        }
+      }
+    },
+    "shape": {
+      "description": "A shape. Lines and outlines are solid and 3 px wide; other style keys, such as a width or dashes, are ignored. Missing style keys are not filled in: without borderColor a shape has no outline and a polyline is invisible, without fillColor an area is filled with the border color (black without either), without fillOpacity the fill is opaque, and without borderOpacity the line is opaque. So always give borderColor, fillColor and fillOpacity (a polyline needs only borderColor). In edit mode the author drags the shape's handles: the corners, the center and radius, or the outline's points.",
+      "type": "object",
+      "required": ["id", "type", "latlngs"],
+      "properties": {
+        "id": {
+          "description": "The shape's key in objects. Editing a shape stores it under this id, so a missing or different id duplicates the shape.",
+          "type": "string",
+          "minLength": 1,
+          "examples": ["old-town"]
+        },
+        "type": {
+          "description": "The kind of shape, which sets the form of latlngs: rectangle (a rough box), circle (also needs radius), polygon (any outline, such as a park, a lake or a country, with optional holes) or polyline (a route, river or border line). Shapes of other types are not drawn.",
+          "enum": ["rectangle", "circle", "polygon", "polyline"]
+        },
+        "latlngs": {
+          "description": "Where the shape is. Rectangle: {\"_northEast\": point, \"_southWest\": point}. Circle: its center point. Polygon: a list of rings, each a list of at least three points; the first ring is the outline, further rings are holes, and a ring closes by itself. Polyline: a list of points, or a list of such lists for several lines (the editor cannot move their handles). Points are joined by straight lines and nothing follows roads, so put a point at every bend of a route or outline."
+        },
+        "radius": { "description": "Circle radius in meters; required for a circle.", "type": "number", "exclusiveMinimum": 0 },
+        "borderColor": { "description": "Color of the outline or line, a CSS color.", "type": "string", "examples": ["#c62828"] },
+        "borderOpacity": { "description": "Opacity of the outline or line, 0 to 1.", "type": "number", "minimum": 0, "maximum": 1, "examples": [1] },
+        "fillColor": { "description": "Fill color of an area, a CSS color; ignored for a polyline.", "type": "string", "examples": ["#c62828"] },
+        "fillOpacity": { "description": "Opacity of the fill, 0 to 1; about 0.2 to 0.4 keeps the map readable. Ignored for a polyline.", "type": "number", "minimum": 0, "maximum": 1, "examples": [0.25] },
+        "label": {
+          "description": "Plain text centered on the shape on hover or keyboard focus (readers need allowpanning); avoid <, which is read as HTML. In edit mode, dragging a handle of the shape clears its label in the block.",
+          "type": "string",
+          "examples": ["Île de la Cité"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "rectangle" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "latlngs": {
+                "type": "object",
+                "required": ["_northEast", "_southWest"],
+                "properties": {
+                  "_northEast": { "$ref": "#/$defs/point", "description": "North-east corner." },
+                  "_southWest": { "$ref": "#/$defs/point", "description": "South-west corner." }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "circle" } }, "required": ["type"] },
+          "then": { "required": ["radius"], "properties": { "latlngs": { "$ref": "#/$defs/point" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "polygon" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "latlngs": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/point" } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "polyline" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "latlngs": {
+                "oneOf": [
+                  { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+                  { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } } }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "initialPos": { "lat": 48.857, "lng": 2.33 },
+      "mapBounds": [[48.8, 2.2], [48.92, 2.47]],
+      "markers": [
+        { "lat": 48.8584, "lng": 2.2945, "title": "Eiffel Tower (1889)" },
+        { "lat": 48.8606, "lng": 2.3376, "title": "Louvre" }
+      ],
+      "objects": {
+        "cite": { "id": "cite", "type": "circle", "latlngs": { "lat": 48.8546, "lng": 2.3477 }, "radius": 450, "borderColor": "#c62828", "fillColor": "#c62828", "borderOpacity": 1, "fillOpacity": 0.25, "label": "Île de la Cité" },
+        "seine": { "id": "seine", "type": "polyline", "latlngs": [{ "lat": 48.8597, "lng": 2.2926 }, { "lat": 48.8637, "lng": 2.3197 }, { "lat": 48.8574, "lng": 2.3413 }], "borderColor": "#1565c0", "borderOpacity": 0.8, "label": "Seine" },
+        "louvre": { "id": "louvre", "type": "rectangle", "latlngs": { "_northEast": { "lat": 48.8625, "lng": 2.3413 }, "_southWest": { "lat": 48.8595, "lng": 2.3304 } }, "borderColor": "#6a1b9a", "fillColor": "#6a1b9a", "borderOpacity": 1, "fillOpacity": 0.3 }
+      }
+    }
+  ]
+}

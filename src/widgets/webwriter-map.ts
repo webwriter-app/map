@@ -40,19 +40,20 @@ import L from 'leaflet';
 import '@maplibre/maplibre-gl-leaflet';
 
 /**
- * Geographical map with different terrain options including custom tiling, and GeoJSON support.
+ * Geographic map with labelled pins, coloured areas and routes, or a GeoJSON overlay: sites, regions and routes for
+ * geography, history or an excursion. It presents content and checks no answers.
+ * Its content is one JSON data block: start position, pins, shapes, panning box and overlay. The start zoom, size,
+ * base map and reader movement are attributes. Readers can move the map, open pins and see shape labels only with
+ * `allowpanning`. In edit mode the author pans and zooms to set the start view, adds pins at the map center and
+ * drags the handles of existing shapes; there are no tools to draw new shapes or to set the panning box.
  *
- * Keyboard: with `allowpanning` (and always in edit mode) the focused map pans with the arrow keys and zooms with + and -.
- * Pins are focusable and open their text on Enter. In edit mode a drawn shape is selected with Enter or Space, and its
- * handles move with the arrow keys. Touch: drag, pinch and tap work as on a mouse.
- * Layout: the map fills the width of the widget (down to 300 px) and follows its container when it is resized.
- * Files: GeoJSON (`.geojson`, `application/geo+json`) imports and exports; the export holds the overlay, the pins and the
- * drawn shapes, and an import of it restores them. The base layer, the view and the bounds are not part of the file.
- * Print: the toolbox and map controls are hidden, a vector map is printed as a copy of its current view, and the
- * titles of the pins are listed below the map.
- *
+ * @data {schemas/map.schema.json} - The map's content: start position, pins, coloured shapes, panning box and GeoJSON overlay.
  * @part map - The map frame.
  * @part pins - The list of pin titles that is shown on paper.
+ * @cssprop --ww-text-color - Text color of the widget. Default: inherited.
+ * @cssprop --ww-font-family - Font of the widget and of the map labels. Default: inherited.
+ * @cssprop --ww-link-color - Color of the links in the map attribution. Default: #0078a8.
+ * @cssprop --ww-theme-accent-1 - Color of the pins and of the map's focus outline. Default: red pins, #0078a8 outline.
  */
 @customElement('webwriter-map')
 export class WebwriterMap extends LitElementWw {
@@ -76,9 +77,9 @@ export class WebwriterMap extends LitElementWw {
     };
 
     static options = {
-        initialZoom: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Initial zoom"), min: 0, max: 22, step: 1 },
+        initialZoom: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Initial zoom"), min: 0, max: 20, step: 1 },
         mapWidth: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Map width (%)"), min: 10, max: 100, step: 1 },
-        mapHeight: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Map height (px)"), min: 100, max: 1200, step: 10 },
+        mapHeight: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Map height (px)"), min: 200, max: 1200, step: 10 },
         boundsActive: { type: "boolean", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Constrain panning to bounds") },
         customTileUrl: { type: "string", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Custom tile URL") },
         vectorStyle: { type: "string", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Vector map style URL") },
@@ -131,59 +132,90 @@ export class WebwriterMap extends LitElementWw {
         },
     });
 
-    /** Initial center position of the map.<br>Expected value: object { lat: number, lng: number } (e.g. { lat: 51, lng: 19 }).<br>Optional; when set via attribute, pass a JSON string (e.g. '{"lat":51,"lng":19}'). */
+    /** Center of the start view, the data block's `initialPos`. */
     @property({ type: Object, attribute: false, state: true })
     accessor initialPos: Point = { lat: 51, lng: 10 };
 
-    /** Maximum bounding box for panning the map.<br>Expected value: Leaflet LatLngBoundsExpression (e.g. [[northLat, westLng], [southLat, eastLng]]).<br>Optional; when set via attribute, pass a JSON string (e.g. '[[51,6],[50,7]]'). */
+    /** Box that readers cannot pan out of, the data block's `mapBounds`. No editor control sets it; `resetBounds()` removes it. */
     @property({ type: Object, attribute: false, state: true })
     accessor mapBounds: L.LatLngBoundsExpression | undefined;
 
-    /** Maximum zoom level allowed when `boundsActive` is true.<br>Expected value: number (Leaflet zoom level).<br>Optional. */
+    /**
+     * Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own
+     * maximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies while `boundsactive` is on.
+     */
     @property({ type: Number, attribute: true, reflect: true })
     accessor maxZoom: number | undefined;
 
-    /** Minimum zoom level allowed.<br>Expected value: number (Leaflet zoom level).<br>Optional. */
+    /**
+     * Lowest zoom level readers can reach, an integer from 0 to 20 and at most `initialzoom`, so that they stay near the region.
+     * Without it: 0 (whole world).
+     */
     @property({ type: Number, attribute: true, reflect: true })
     accessor minZoom: number | undefined;
 
-    /** Initial zoom level when the map is created.<br>Expected value: number (Leaflet zoom level).<br>Optional. */
+    /**
+     * Zoom level of the start view, an integer from 0 (whole world) to 20 (buildings): about 3 for a continent, 5 to 6 for a
+     * country, 10 to 11 for a city, 15 for streets. Readers without `allowpanning` keep this zoom. When the author zooms the
+     * map in edit mode, the new zoom is stored here. To show all pins at the start, put `initialPos` at their middle and take
+     * the largest zoom at which they fit with a margin: each step halves the view, and a map W px wide and H px high spans
+     * about 1.4 × W / 2^zoom degrees of longitude and, in mid-latitudes, H / 2^zoom degrees of latitude (800 × 500 px:
+     * 18° × 8° at zoom 6, 9° × 4° at zoom 7); a narrow screen shows less.
+     */
     @property({ type: Number, attribute: true, reflect: true })
     accessor initialZoom = 5;
 
-    /** Fixed zoom level to enforce when panning is not allowed for viewers (non-edit contexts).<br>Expected value: number (Leaflet zoom level).<br>Optional. */
+    /**
+     * The zoom level that a reader without `allowpanning` is locked to. The widget sets it to `initialzoom` when it starts,
+     * so a value in the markup has no effect.
+     * @internal
+     */
     @property({ type: Number, attribute: true})
     accessor fixedZoom = 1;
 
-    /** Static pin markers to display on the map.<br>Expected value: array of { lat: number, lng: number, title?: string }.<br>Optional; when set via attribute, pass a JSON string. */
+    /** Pins, the data block's `markers`. */
     @property({ type: Array, attribute: false, state: true })
     accessor markers: Pin[] = [];
 
-    /** Persisted drawing objects (rectangles, circles, polygons, polylines), keyed by id.<br>Expected value: map id -> { id, type, latlngs, radius?, borderColor, fillColor, borderOpacity, fillOpacity, label? }.<br>Optional; when set via attribute, pass a JSON string. */
+    /** Coloured shapes keyed by id, the data block's `objects`. */
     @property({ type: Object, attribute: false, state: true })
     accessor objects: Record<string, DrawnObject> = {};
 
-    /** Custom tile URL template to use for the base map layer.<br>Expected value: string URL template containing {z}/{x}/{y}.<br>Optional; when empty, the default base layer is used. */
+    /**
+     * Raster tile URL template with `{z}`, `{x}` and `{y}` (optionally `{s}`), chosen in the toolbox; it replaces the layer
+     * switcher while `vectorstyle` is empty. Not saved: it has no attribute and is not in the data block.
+     */
     @property({ type: String, attribute: false, state: true })
     accessor customTileUrl: string | undefined = '';
 
-    /** MapLibre GL style URL for vector tile rendering (e.g. OpenFreeMap).<br>Expected value: URL to a MapLibre style JSON (e.g. 'https://tiles.openfreemap.org/styles/liberty').<br>When set, this takes priority over customTileUrl and the default raster layers. */
+    /**
+     * Fixes the base map and hides the layer switcher: `https://tiles.openfreemap.org/styles/` followed by `liberty`, `bright`,
+     * `positron` (pale and plain, so pins and shapes stand out), `dark` or `fiord` (dark blue), or another MapLibre style URL.
+     * The raster maps (OpenStreetMap, OpenTopoMap, satellite) cannot be fixed. Without it readers choose among these styles and
+     * the raster maps, starting with Liberty.
+     */
     @property({ type: String, attribute: true, reflect: true })
     accessor vectorStyle: string | undefined = undefined;
 
-    /** GeoJSON overlay to render on the map.<br>Expected value: stringified GeoJSON (Feature or FeatureCollection).<br>Optional; when empty/falsy, no GeoJSON overlay is shown. */
+    /**
+     * Mirror of the data block's `geoJSON`, which replaces it when the map loads.
+     * @deprecated Write the overlay in the data block's `geoJSON` key.
+     */
     @property({ type: String, attribute: true, reflect: true })
     accessor geoJSON = '';
 
-    /** Map container width, as a percentage of the host element's width.<br>Expected value: number (0–100). Applied as CSS width: `${mapWidth}%`.<br>Optional. */
+    /** Width of the map in percent of the widget's width, 10 to 100, but at least 280 px. */
     @property({ type: Number, attribute: true, reflect: true })
     accessor mapWidth = 100;
 
-    /** Map container height in pixels.<br>Expected value: number (pixels). Applied as CSS height: `${mapHeight}px`.<br>Optional. */
+    /** Height of the map in CSS pixels, 200 to 1200 (smaller values render 200 px high). Fullscreen fills the screen. */
     @property({ type: Number, attribute: true, reflect: true })
     accessor mapHeight = 500;
 
-    /** Whether to enforce `mapBounds` and `maxZoom` constraints on the map.<br>Expected value: boolean; when true and `mapBounds` is set, panning is constrained to those bounds.<br>Optional. */
+    /**
+     * Whether `mapBounds` and `maxzoom` are enforced. An absent attribute also means on, so markup cannot switch it off: for an
+     * unconstrained map, leave out `mapBounds` and `maxzoom`. `resetBounds()` turns it off for the session.
+     */
     @property({ type: Boolean, attribute: true, reflect: true })
     accessor boundsActive = true;
 
@@ -196,30 +228,43 @@ export class WebwriterMap extends LitElementWw {
     @query('#switchStudentPanning')
     private accessor switchStudentPanning!: SlSwitch;
 
+    /** @internal */
     @property({ type: Object })
     private accessor map!: L.Map;
 
+    /** @internal */
     @property({ type: Number })
     private accessor inputLat = 0;
 
+    /** @internal */
     @property({ type: Number })
     private accessor inputLng = 0;
 
+    /** @internal */
     @property({ type: Number })
     private accessor inputZoom = 0;
 
+    /** @internal */
     @property({ type: String })
     private accessor pinTitle = '';
 
+    /** @internal */
     @property({ type: Array })
     private accessor editObjectMarkers: L.Marker[] = [];
 
+    /** @internal */
     @property({ type: Object })
     private accessor layerControl: L.Control.Layers | undefined;
 
+    /** @internal */
     @property({ type: Boolean })
     private accessor isFullscreen = false;
 
+    /**
+     * Lets readers pan, zoom, switch the base map, open pin popups and see shape labels. Without it they get a fixed view of
+     * `initialPos` at `initialzoom` that ignores the pointer; in edit mode the map always moves. The editor's
+     * "Allow student movement" switch sets it.
+     */
     @property({ type: Boolean, reflect: true })
     accessor allowPanning: boolean | undefined;
 
@@ -407,6 +452,10 @@ export class WebwriterMap extends LitElementWw {
         }
     }
 
+    /**
+     * Reads a GeoJSON file for WebWriter's file conversion and returns a function that applies it like `importGeoJSON()`.
+     * Nothing changes before that function runs; a file without GeoJSON is rejected with an error.
+     */
     async importFile(file: File): Promise<() => void> {
         const imported = await this.prepareImport(file);
         return () => this.applyImport(imported);
@@ -433,6 +482,7 @@ export class WebwriterMap extends LitElementWw {
         this.pinDialog?.show();
     }
 
+    /** Removes the panning box and the zoom limits: clears `mapBounds`, `maxzoom` and `minzoom` and turns `boundsactive` off. */
     resetBounds(): void {
         this.mapBounds = undefined;
         this.maxZoom = undefined;
