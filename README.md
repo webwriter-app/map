@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Map (`@webwriter/map@3.1.2`)
-[License: MIT](LICENSE) · Version 3.1.2 · `npm install @webwriter/map`
+# Map (`@webwriter/map@3.2.0`)
+[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/map`
 
 Explore geographic maps with terrain options, custom tiles, and GeoJSON support.
 <!-- webwriter:metadata:end -->
