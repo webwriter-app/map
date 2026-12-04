@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/map",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Explore geographic maps with terrain options, custom tiles, and GeoJSON support.",
   "keywords": [
     "webwriter-widget",
