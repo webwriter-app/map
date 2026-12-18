@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON нодуруст аст.`,
+'map-load-error': `Бор кардани харита муяссар нашуд. Пайвастшавӣ ба интернетро санҷед.`,
       's10ef8df6dd94e473': `URL-и сафоли фармоишӣ`,
 's126e8d634c216da7': `Ворид кардани GeoJSON`,
 's1bcea0c68ac23efb': `Илова кардани нишона`,

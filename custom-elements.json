@@ -60,56 +60,7 @@
             {
               "kind": "field",
               "name": "options",
-              "static": true,
-              "default": "{ initialZoom: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Initial zoom\"), min: 0, max: 20, step: 1 }, mapWidth: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Map width (%)\"), min: 10, max: 100, step: 1 }, mapHeight: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Map height (px)\"), min: 200, max: 1200, step: 10 }, boundsActive: { type: \"boolean\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Constrain panning to bounds\") }, customTileUrl: { type: \"string\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Custom tile URL\") }, vectorStyle: { type: \"string\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Vector map style URL\") }, }",
-              "type": {
-                "text": "{\n        initialZoom: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Initial zoom\"), min: 0, max: 20, step: 1 },\n        mapWidth: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Map width (%)\"), min: 10, max: 100, step: 1 },\n        mapHeight: { type: \"number\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Map height (px)\"), min: 200, max: 1200, step: 10 },\n        boundsActive: { type: \"boolean\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Constrain panning to bounds\") },\n        customTileUrl: { type: \"string\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Custom tile URL\") },\n        vectorStyle: { type: \"string\", group: \"map\", label: (widget: { msg: MsgFn }) => widget.msg(\"Vector map style URL\") },\n    }"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "optionGroups",
-              "static": true,
-              "default": "{ map: { label: (widget: { msg: MsgFn }) => widget.msg(\"Map settings\"), collapsible: true, advanced: false }, }",
-              "type": {
-                "text": "{\n        map: { label: (widget: { msg: MsgFn }) => widget.msg(\"Map settings\"), collapsible: true, advanced: false },\n    }"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "permissions",
-              "static": true,
-              "default": "{ allowPanning: { label: (widget: { msg: MsgFn }) => widget.msg(\"Allow student movement\") }, }",
-              "type": {
-                "text": "{\n        allowPanning: { label: (widget: { msg: MsgFn }) => widget.msg(\"Allow student movement\") },\n    }"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "actions",
-              "static": true,
-              "default": "{ resetBounds: { label: (widget: { msg: MsgFn }) => widget.msg(\"Reset map bounds\"), group: \"map\", icon: \"Restore\", intent: \"default\" }, addPin: { label: (widget: { msg: MsgFn }) => widget.msg(\"Add pin at map center\"), group: \"map\", icon: \"Add\", intent: \"default\" }, importGeoJSON: { label: (widget: { msg: MsgFn }) => widget.msg(\"Import GeoJSON\"), group: \"map\", icon: \"Upload\", input: { type: \"file\", accept: \".json,.geojson,application/json,application/geo+json\" }, }, }",
-              "type": {
-                "text": "{\n        resetBounds: { label: (widget: { msg: MsgFn }) => widget.msg(\"Reset map bounds\"), group: \"map\", icon: \"Restore\", intent: \"default\" },\n        addPin: { label: (widget: { msg: MsgFn }) => widget.msg(\"Add pin at map center\"), group: \"map\", icon: \"Add\", intent: \"default\" },\n        importGeoJSON: {\n            label: (widget: { msg: MsgFn }) => widget.msg(\"Import GeoJSON\"),\n            group: \"map\",\n            icon: \"Upload\",\n            input: { type: \"file\", accept: \".json,.geojson,application/json,application/geo+json\" },\n        },\n    }"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "convertFrom",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ '.geojson': 'importFile', 'application/geo+json': 'importFile' }"
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ 'application/geo+json': 'exportGeoJSON' }"
+              "readonly": true
             },
             {
               "kind": "field",
@@ -144,7 +95,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own\nmaximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies while `boundsactive` is on.",
+              "description": "Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own\nmaximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies unless `no-bounds` is set.",
               "attribute": "maxzoom",
               "reflects": true
             },
@@ -248,8 +199,8 @@
                 "text": "boolean"
               },
               "default": "true",
-              "description": "Whether `mapBounds` and `maxzoom` are enforced. An absent attribute also means on, so markup cannot switch it off: for an\nunconstrained map, leave out `mapBounds` and `maxzoom`. `resetBounds()` turns it off for the session.",
-              "attribute": "boundsactive",
+              "description": "Enforce `mapBounds` and `maxzoom` by default. The drawer saves an unchecked box as `no-bounds`.",
+              "attribute": "no-bounds",
               "reflects": true
             },
             {
@@ -264,7 +215,7 @@
             },
             {
               "kind": "method",
-              "name": "importFile",
+              "name": "importGeoJSON",
               "return": {
                 "type": {
                   "text": "Promise<() => void>"
@@ -272,31 +223,13 @@
               },
               "parameters": [
                 {
-                  "name": "file",
-                  "type": {
-                    "text": "File"
-                  }
-                }
-              ],
-              "description": "Reads a GeoJSON file for WebWriter's file conversion and returns a function that applies it like `importGeoJSON()`.\nNothing changes before that function runs; a file without GeoJSON is rejected with an error."
-            },
-            {
-              "kind": "method",
-              "name": "importGeoJSON",
-              "return": {
-                "type": {
-                  "text": "Promise<void>"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "files",
+                  "name": "[file]",
                   "type": {
                     "text": "File[]"
                   }
                 }
               ],
-              "description": "GeoJSON import of an action: the first file replaces the overlay, and replaces the pins and drawings too when the file holds them (nothing is merged)."
+              "description": "Prepare a validated overlay, pins and drawings for one edit."
             },
             {
               "kind": "method",
@@ -335,7 +268,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own\nmaximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies while `boundsactive` is on.",
+              "description": "Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own\nmaximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies unless `no-bounds` is set.",
               "fieldName": "maxZoom"
             },
             {
@@ -393,12 +326,12 @@
               "fieldName": "mapHeight"
             },
             {
-              "name": "boundsactive",
+              "name": "no-bounds",
               "type": {
                 "text": "boolean"
               },
               "default": "true",
-              "description": "Whether `mapBounds` and `maxzoom` are enforced. An absent attribute also means on, so markup cannot switch it off: for an\nunconstrained map, leave out `mapBounds` and `maxzoom`. `resetBounds()` turns it off for the session.",
+              "description": "Enforce `mapBounds` and `maxzoom` by default. The drawer saves an unchecked box as `no-bounds`.",
               "fieldName": "boundsActive"
             },
             {
@@ -448,7 +381,7 @@
                     "default": {}
                   },
                   "mapBounds": {
-                    "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced while boundsactive is on (the default). Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
+                    "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced unless the widget has the no-bounds attribute. Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
                     "type": "array",
                     "minItems": 2,
                     "items": {
@@ -831,6 +764,10 @@
           ],
           "tagName": "webwriter-map",
           "customElement": true
+        },
+        {
+          "kind": "variable",
+          "name": "features"
         }
       ],
       "exports": [

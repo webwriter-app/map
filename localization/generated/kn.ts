@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON ಅಮಾನ್ಯವಾಗಿದೆ.`,
+'map-load-error': `ನಕ್ಷೆಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.`,
       's10ef8df6dd94e473': `ಸ್ವಂತ ನಕ್ಷೆ ಚೌಕದ URL`,
 's126e8d634c216da7': `GeoJSON ಆಮದು ಮಾಡಿ`,
 's1bcea0c68ac23efb': `ಗುರುತು ಸೇರಿಸಿ`,

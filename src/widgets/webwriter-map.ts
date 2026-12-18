@@ -1,10 +1,10 @@
+import { checkFileSize } from '@webwriter/widget/messages/shared';
 import { LitElementWw } from '@webwriter/lit';
 import { jsonData } from '@webwriter/lit/data';
 import { localizer } from '@webwriter/lit/localize';
 import { Permissions } from '@webwriter/lit/permissions';
 import { LitElement, PropertyValueMap, html } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
-import type { MsgFn } from "@lit/localize";
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { sourceLocale, targetLocales } from "../../localization/generated/locale-codes.js";
 
 import { styleMap } from 'lit/directives/style-map.js';
@@ -16,12 +16,12 @@ import { icons } from '../components/icons';
 
 import maximizeIcon from '@tabler/icons/outline/maximize.svg';
 import minimizeIcon from '@tabler/icons/outline/minimize.svg';
-import { createMaplibreLayer, createRasterLayer, type BaseLayerHost } from '../components/base-layers';
+import { connectMapWorker, createMaplibreLayer, createRasterLayer, type BaseLayerHost } from '../components/base-layers';
 import { circleHandles, polygonHandles, polylineHandles, rectangleHandles } from '../components/edit-handles';
 import { mapToolbox, pinDialog } from '../components/map-panels';
 import { freezeVectorLayers, releaseSnapshots, type Snapshot } from '../components/print-snapshot';
 import { bindShapeKeys, drawObject, setShapeAccess, storeObject } from '../components/map-objects';
-import { exportFeatures, importFeatures, type ImportedMap } from '../model/geojson';
+import { exportFeatures, importFeatures, readFeatures, type ImportedMap } from '../model/geojson';
 import { copy, defaultMaxZoom, VECTOR_TILES, RASTER_TILES, type DrawLayer, type DrawnObject, type Pin, type Point, type WithId } from '../model/map-data';
 
 import SlButton from '@shoelace-style/shoelace/dist/components/button/button.component.js';
@@ -34,7 +34,7 @@ import SlSwitch from '@shoelace-style/shoelace/dist/components/switch/switch.com
 import SlRadioGroup from '@shoelace-style/shoelace/dist/components/radio-group/radio-group.component.js';
 import SlRadio from '@shoelace-style/shoelace/dist/components/radio/radio.component.js';
 
-import '@shoelace-style/shoelace/dist/themes/light.css';
+import '@webwriter/lit/shoelace.css';
 
 import L from 'leaflet';
 import '@maplibre/maplibre-gl-leaflet';
@@ -76,37 +76,31 @@ export class WebwriterMap extends LitElementWw {
         'sl-radio': SlRadio,
     };
 
-    static options = {
-        initialZoom: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Initial zoom"), min: 0, max: 20, step: 1 },
-        mapWidth: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Map width (%)"), min: 10, max: 100, step: 1 },
-        mapHeight: { type: "number", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Map height (px)"), min: 200, max: 1200, step: 10 },
-        boundsActive: { type: "boolean", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Constrain panning to bounds") },
-        customTileUrl: { type: "string", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Custom tile URL") },
-        vectorStyle: { type: "string", group: "map", label: (widget: { msg: MsgFn }) => widget.msg("Vector map style URL") },
-    } as const;
-
-    static optionGroups = {
-        map: { label: (widget: { msg: MsgFn }) => widget.msg("Map settings"), collapsible: true, advanced: false },
-    } as const;
-
-    static permissions = {
-        allowPanning: { label: (widget: { msg: MsgFn }) => widget.msg("Allow student movement") },
-    } as const;
-
-    static actions = {
-        resetBounds: { label: (widget: { msg: MsgFn }) => widget.msg("Reset map bounds"), group: "map", icon: "Restore", intent: "default" },
-        addPin: { label: (widget: { msg: MsgFn }) => widget.msg("Add pin at map center"), group: "map", icon: "Add", intent: "default" },
-        importGeoJSON: {
-            label: (widget: { msg: MsgFn }) => widget.msg("Import GeoJSON"),
-            group: "map",
-            icon: "Upload",
-            input: { type: "file", accept: ".json,.geojson,application/json,application/geo+json" },
-        },
-    } as const;
-
-    static convertFrom = { '.geojson': 'importFile', 'application/geo+json': 'importFile' };
-
-    static convertTo = { 'application/geo+json': 'exportGeoJSON' };
+    get options() {
+        return {
+            allowPanning: { type: "checkbox" as const, permission: true, label: this.msg("Allow student movement") },
+            exportGeoJSON: { type: "button" as const, label: { _: "Export GeoJSON", de: "GeoJSON exportieren" } },
+            map: {
+                label: this.msg("Map settings"),
+                open: true,
+                controls: {
+                    initialZoom: { type: "number" as const, label: this.msg("Initial zoom"), min: 0, max: 20, step: 1 },
+                    mapWidth: { type: "number" as const, label: this.msg("Map width (%)"), min: 10, max: 100, step: 1 },
+                    mapHeight: { type: "number" as const, label: this.msg("Map height (px)"), min: 200, max: 1200, step: 10 },
+                    boundsActive: { type: "checkbox" as const, inverted: true, label: this.msg("Constrain panning to bounds") },
+                    customTileUrl: { type: "text" as const, label: this.msg("Custom tile URL") },
+                    vectorStyle: { type: "text" as const, label: this.msg("Vector map style URL") },
+                    resetBounds: { type: "button" as const, label: this.msg("Reset map bounds"), icon: "Restore", intent: "default" as const },
+                    addPin: { type: "button" as const, label: this.msg("Add pin at map center"), icon: "Add", intent: "default" as const },
+                    importGeoJSON: {
+                        type: "file" as const, accept: ".json,.geojson,application/json,application/geo+json",
+                        label: this.msg("Import GeoJSON"),
+                        icon: "Upload",
+                    },
+                },
+            },
+        };
+    }
 
     // The drawer labels are computed with `msg`, so the editor has to read them again after a language change.
     protected localize = localizer(this, { sourceLocale, targetLocales, load: (locale) => import(`../../localization/generated/${locale}.ts`), drawer: true });
@@ -142,7 +136,7 @@ export class WebwriterMap extends LitElementWw {
 
     /**
      * Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own
-     * maximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies while `boundsactive` is on.
+     * maximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies unless `no-bounds` is set.
      */
     @property({ type: Number, attribute: true, reflect: true })
     accessor maxZoom: number | undefined;
@@ -212,11 +206,14 @@ export class WebwriterMap extends LitElementWw {
     @property({ type: Number, attribute: true, reflect: true })
     accessor mapHeight = 500;
 
-    /**
-     * Whether `mapBounds` and `maxzoom` are enforced. An absent attribute also means on, so markup cannot switch it off: for an
-     * unconstrained map, leave out `mapBounds` and `maxzoom`. `resetBounds()` turns it off for the session.
-     */
-    @property({ type: Boolean, attribute: true, reflect: true })
+    /** Enforce `mapBounds` and `maxzoom` by default. The drawer saves an unchecked box as `no-bounds`. */
+    @property({
+        type: Boolean, attribute: 'no-bounds', reflect: true,
+        converter: {
+            fromAttribute: (value: string | null) => value === null,
+            toAttribute: (active: boolean) => active ? null : '',
+        },
+    })
     accessor boundsActive = true;
 
     @query('#map')
@@ -225,12 +222,8 @@ export class WebwriterMap extends LitElementWw {
     @query('#pinDialog')
     private accessor pinDialog!: SlDialog;
 
-    @query('#switchStudentPanning')
-    private accessor switchStudentPanning!: SlSwitch;
-
-    /** @internal */
-    @property({ type: Object })
-    private accessor map!: L.Map;
+    private map?: L.Map;
+    private previousView?: { center: L.LatLng; zoom: number };
 
     /** @internal */
     @property({ type: Number })
@@ -252,9 +245,7 @@ export class WebwriterMap extends LitElementWw {
     @property({ type: Array })
     private accessor editObjectMarkers: L.Marker[] = [];
 
-    /** @internal */
-    @property({ type: Object })
-    private accessor layerControl: L.Control.Layers | undefined;
+    private layerControl: L.Control.Layers | undefined;
 
     /** @internal */
     @property({ type: Boolean })
@@ -278,10 +269,20 @@ export class WebwriterMap extends LitElementWw {
 
     private resizing = false;
 
+    @state()
+    private accessor layerUnavailable = false;
+
+    private layerMaxZoom?: number;
+    private movementEnabled?: boolean;
+
     private layerHost: BaseLayerHost = {
         getMap: () => this.map,
         useLayerMaxZoom: (maxZoom) => {
-            if (!this.maxZoom || !this.boundsActive) this.map?.setMaxZoom(maxZoom);
+            this.layerMaxZoom = maxZoom;
+            if (this.#permissions.can("allowPanning") && (this.maxZoom == null || !this.boundsActive)) this.map?.setMaxZoom(maxZoom);
+        },
+        setUnavailable: (layer, unavailable) => {
+            if (this.map?.hasLayer(layer)) this.layerUnavailable = unavailable;
         },
     };
 
@@ -298,59 +299,84 @@ export class WebwriterMap extends LitElementWw {
             });
         }
 
-        if (this.map && (changedProperties.has('customTileUrl') || changedProperties.has('vectorStyle'))) {
+        if (!this.isConnected) return;
+        if (!this.map) {
+            this.initializeMap();
+            return;
+        }
+
+        if (changedProperties.has('customTileUrl') || changedProperties.has('vectorStyle')) {
             this.updateBaseLayer();
         }
 
-        if (this.map && changedProperties.has('geoJSON')) {
+        if (changedProperties.has('geoJSON')) {
             this.map.eachLayer((layer) => {
-                if (layer instanceof L.GeoJSON) this.map.removeLayer(layer);
+                if (layer instanceof L.GeoJSON) this.map?.removeLayer(layer);
             });
-            if (this.geoJSON) {
-                L.geoJSON(JSON.parse(this.geoJSON)).addTo(this.map);
-            }
+            this.drawOverlay();
             this.renderMarkers();
         }
 
-        if (this.map && changedProperties.has('mapBounds')) {
+        if (this.map && (changedProperties.has('mapBounds') || changedProperties.has('boundsActive'))) {
             this.map.setMaxBounds(this.mapBounds && this.boundsActive ? this.mapBounds : undefined);
         }
 
-        if (this.map && (changedProperties.has('maxZoom') || changedProperties.has('vectorStyle') || changedProperties.has('customTileUrl'))) {
-            if (this.maxZoom && this.boundsActive) {
-                this.map.setMaxZoom(this.maxZoom);
-            } else {
-                this.map.setMaxZoom(defaultMaxZoom(this.vectorStyle, this.customTileUrl));
-            }
-        }
-
-        if (this.map && changedProperties.has('minZoom')) {
-            this.map.setMinZoom(this.minZoom || 0);
-        }
-
-        if (this.map && changedProperties.has('boundsActive')) {
-            if (this.boundsActive) {
-                this.map.setMaxBounds(this.mapBounds);
-            } else {
-                this.map.setMaxBounds(undefined);
-            }
-        }
-
-        if (this.map && changedProperties.has('editable')) {
+        this.syncMovement();
+        if (changedProperties.has('editable')) {
             this.removeEditMarkers();
             this.syncObjectAccess();
         }
     }
 
-    protected firstUpdated(_changedProperties: PropertyValueMap<this>): void {
-        super.firstUpdated(_changedProperties);
+    /** Apply permission changes to the current view, including keyboard and touch handlers. */
+    private syncMovement() {
+        const map = this.map;
+        if (!map) return;
+        const enabled = this.#permissions.can("allowPanning");
+        if (enabled !== this.movementEnabled) {
+            this.movementEnabled = enabled;
+            this.mapElement.style.pointerEvents = enabled ? '' : 'none';
+            for (const handler of [map.dragging, map.touchZoom, map.doubleClickZoom, map.scrollWheelZoom, map.boxZoom, map.keyboard]) {
+                if (enabled) handler.enable();
+                else handler.disable();
+            }
+            this.syncObjectAccess();
+        }
+        if (!enabled) this.fixedZoom = this.initialZoom;
+        const max = this.boundsActive && this.maxZoom != null
+            ? this.maxZoom : this.layerMaxZoom ?? defaultMaxZoom(this.vectorStyle, this.customTileUrl);
+        const low = enabled ? this.minZoom ?? 0 : this.fixedZoom;
+        const high = enabled ? max : this.fixedZoom;
+        if (map.getMinZoom() !== low) map.setMinZoom(low);
+        if (map.getMaxZoom() !== high) map.setMaxZoom(high);
+    }
 
-        this.map = L.map(this.mapElement).setView([this.initialPos.lat, this.initialPos.lng], this.initialZoom);
+    private drawOverlay() {
+        if (!this.map || !this.geoJSON) return;
+        const features = readFeatures(this.geoJSON);
+        if (!features) return;
+        const overlay = { type: 'FeatureCollection' as const, features };
+        L.geoJSON(overlay, {
+            pointToLayer: (feature, position) => {
+                const name = feature.properties?.name ?? feature.properties?.title;
+                const label = typeof name === 'string' ? name : this.msg('Shape');
+                return L.marker(position, { icon: icons.OVERLAY, title: label, alt: label, keyboard: false });
+            },
+        }).addTo(this.map);
+    }
+
+    private initializeMap() {
+        const view = this.previousView;
+        this.previousView = undefined;
+        this.map = L.map(this.mapElement, {
+            trackResize: false,
+            maxBounds: this.boundsActive ? this.mapBounds : undefined,
+            minZoom: this.minZoom || 0,
+            maxZoom: this.boundsActive && this.maxZoom != null ? this.maxZoom : defaultMaxZoom(this.vectorStyle, this.customTileUrl),
+        }).setView(view?.center ?? [this.initialPos.lat, this.initialPos.lng], view?.zoom ?? this.initialZoom);
         this.updateBaseLayer();
 
-        if (this.geoJSON) {
-            L.geoJSON(JSON.parse(this.geoJSON)).addTo(this.map);
-        }
+        this.drawOverlay();
 
         this.markerLayer = L.layerGroup().addTo(this.map);
         this.renderMarkers();
@@ -360,21 +386,10 @@ export class WebwriterMap extends LitElementWw {
         this.inputLng = this.initialPos.lng;
         this.inputZoom = this.initialZoom;
 
-        this.loadObjects()
-        
-        if(!this.#permissions.can("allowPanning")){
-            this.map.touchZoom.disable();
-            this.map.doubleClickZoom.disable();
-            this.map.scrollWheelZoom.disable();
-            this.map.boxZoom.disable();
-            this.map.keyboard.disable();
-            this.mapElement.style.pointerEvents = "none"
-            this.fixedZoom = this.initialZoom
-            this.map.setMinZoom(this.fixedZoom);
-            this.map.setMaxZoom(this.fixedZoom);
-        }else if(this.#permissions.editing){
-            this.switchStudentPanning.toggleAttribute("checked", !!this.allowPanning)
-        }
+        this.loadObjects();
+
+        this.movementEnabled = undefined;
+        this.syncMovement();
 
         this.resizeObserver = new ResizeObserver(() => {
             this.resizeMap();
@@ -388,15 +403,19 @@ export class WebwriterMap extends LitElementWw {
             }
         });
         this.resizeObserver.observe(this);
-        this.syncObjectAccess();
     }
 
     connectedCallback(): void {
         super.connectedCallback();
         this.resizeObserver?.observe(this);
         this.lifetime = new AbortController();
-        window.addEventListener('beforeprint', () => this.freezeVectorLayers(), { signal: this.lifetime.signal });
-        window.addEventListener('afterprint', () => this.releaseVectorLayers(), { signal: this.lifetime.signal });
+        connectMapWorker(this.lifetime.signal);
+        if (!this.map && this.hasUpdated) this.requestUpdate();
+        this.ownerDocument.defaultView?.addEventListener('online', () => {
+            if (this.layerUnavailable) this.updateBaseLayer();
+        }, { signal: this.lifetime.signal });
+        this.ownerDocument.defaultView?.addEventListener('beforeprint', () => this.freezeVectorLayers(), { signal: this.lifetime.signal });
+        this.ownerDocument.defaultView?.addEventListener('afterprint', () => this.releaseVectorLayers(), { signal: this.lifetime.signal });
     }
 
     disconnectedCallback(): void {
@@ -404,6 +423,18 @@ export class WebwriterMap extends LitElementWw {
         this.resizeObserver?.disconnect();
         this.lifetime?.abort();
         this.releaseVectorLayers();
+        // Keep the live map on synchronous editor moves. A true detach must
+        // release Leaflet's listeners, WebGL contexts and the shared worker pool.
+        queueMicrotask(() => {
+            if (this.isConnected || !this.map) return;
+            this.previousView = { center: this.map.getCenter(), zoom: this.map.getZoom() };
+            this.removeEditMarkers();
+            this.map.remove();
+            this.map = undefined;
+            this.layerControl = undefined;
+            this.markerLayer = undefined;
+            this.resizeObserver = undefined;
+        });
     }
 
     /** Keeps the map filling its box when the widget is resized. The view keeps its center and is not stored as a new start position. */
@@ -429,6 +460,7 @@ export class WebwriterMap extends LitElementWw {
 
     /** Reads and checks a whole GeoJSON file. Nothing changes before the returned function runs. */
     private async prepareImport(file: File): Promise<ImportedMap> {
+        await checkFileSize(this, file);
         const imported = importFeatures(await file.text());
         if (!imported) throw new Error(this.msg('The selected file does not contain GeoJSON.'));
         return imported;
@@ -443,7 +475,7 @@ export class WebwriterMap extends LitElementWw {
         if (!objects) return;
         this.removeEditMarkers();
         this.map?.eachLayer((layer) => {
-            if (this.objects[(layer as DrawLayer).id ?? '']) this.map.removeLayer(layer);
+            if (this.objects[(layer as DrawLayer).id ?? '']) this.map?.removeLayer(layer);
         });
         this.objects = objects;
         if (this.map) {
@@ -452,18 +484,10 @@ export class WebwriterMap extends LitElementWw {
         }
     }
 
-    /**
-     * Reads a GeoJSON file for WebWriter's file conversion and returns a function that applies it like `importGeoJSON()`.
-     * Nothing changes before that function runs; a file without GeoJSON is rejected with an error.
-     */
-    async importFile(file: File): Promise<() => void> {
+    /** Prepare a validated overlay, pins and drawings for one edit. */
+    async importGeoJSON([file]: File[]): Promise<() => void> {
         const imported = await this.prepareImport(file);
         return () => this.applyImport(imported);
-    }
-
-    /** GeoJSON import of an action: the first file replaces the overlay, and replaces the pins and drawings too when the file holds them (nothing is merged). */
-    async importGeoJSON(files: File[]): Promise<void> {
-        if (files[0]) this.applyImport(await this.prepareImport(files[0]));
     }
 
     /**
@@ -491,9 +515,12 @@ export class WebwriterMap extends LitElementWw {
     }
 
     private updateBaseLayer() {
+        if (!this.map) return;
+        this.layerUnavailable = false;
+        this.layerMaxZoom = undefined;
         this.map.eachLayer((layer) => {
             if (layer instanceof L.TileLayer || 'getMaplibreMap' in layer) {
-                this.map.removeLayer(layer);
+                this.map?.removeLayer(layer);
             }
         });
 
@@ -506,9 +533,9 @@ export class WebwriterMap extends LitElementWw {
             createMaplibreLayer(this.vectorStyle, this.layerHost).addTo(this.map);
         } else if (this.customTileUrl) {
             const tileDef = RASTER_TILES.find(t => t.url === this.customTileUrl);
-            L.tileLayer(this.customTileUrl, {
-                attribution: tileDef?.attribution ?? '',
-            }).addTo(this.map);
+            createRasterLayer(tileDef ?? {
+                url: this.customTileUrl, attribution: '', maxZoom: defaultMaxZoom(undefined, this.customTileUrl),
+            }, this.layerHost).addTo(this.map);
         } else {
             const vectorLayers = VECTOR_TILES.map(s => [s.name, createMaplibreLayer(s.url, this.layerHost)] as const);
             const rasterLayers = RASTER_TILES.filter(t => t.userSelect).map(t => [t.name, createRasterLayer(t, this.layerHost)] as const);
@@ -518,17 +545,27 @@ export class WebwriterMap extends LitElementWw {
         }
     }
 
+    /** Leaflet interprets plain string content as HTML. Keep imported labels as text. */
+    private label(text: string) {
+        const span = this.ownerDocument.createElement('span');
+        span.textContent = text;
+        return span;
+    }
+
     /** Draws the pins into one group, so that drawing them again never stacks duplicates. */
     private renderMarkers() {
         this.markerLayer?.clearLayers();
         this.markers?.forEach((marker) => {
-            L.marker([marker.lat, marker.lng], { icon: icons.RED, title: marker.title, alt: marker.title }).bindPopup(marker.title ?? '').addTo(this.markerLayer!);
+            L.marker([marker.lat, marker.lng], { icon: icons.RED, title: marker.title, alt: marker.title }).bindPopup(this.label(marker.title ?? '')).addTo(this.markerLayer!);
         });
     }
 
     render() {
         return html`
             ${this.#permissions.editing ? html`<div class="toolbox-frame">${mapToolbox(this)}</div>` : ''}
+            <div role="status">${this.layerUnavailable
+                ? this.msg('The map could not be loaded. Check your internet connection.', { id: 'map-load-error' })
+                : ''}</div>
             <div id="map" part="map" style=${styleMap({ height: this.isFullscreen ? '100%' : this.mapHeight + 'px', width: this.mapWidth + '%' })}>
                 <div id="overlay">
                     <sl-button id="fsButton" size="small" title=${this.isFullscreen ? this.msg('Exit fullscreen') : this.msg('Enter fullscreen')} @click=${()=>{
@@ -553,7 +590,7 @@ export class WebwriterMap extends LitElementWw {
 
     /** Shows the handles of the selected shape. A selection by keyboard moves the focus to the first handle. */
     private selectShape<T extends DrawLayer>(e: L.LeafletEvent, handles: (map: L.Map, layer: WithId<T>, save: () => void) => L.Marker[]) {
-        if (!this.#permissions.editing) return;
+        if (!this.map || !this.#permissions.editing) return;
 
         this.removeEditMarkers();
         const layer = e.target as WithId<T>;
@@ -571,7 +608,7 @@ export class WebwriterMap extends LitElementWw {
     }
 
     private setInitialPosition() {
-        if (this.resizing) return;
+        if (this.resizing || !this.#permissions.editing) return;
         this.loadMapPosition()
 
         this.initialPos = {
@@ -592,7 +629,7 @@ export class WebwriterMap extends LitElementWw {
             this.pinDialog.hide();
             L.marker([this.inputLat, this.inputLng], { icon: icons.RED, title: this.pinTitle, alt: this.pinTitle })
                 .addTo(this.markerLayer!)
-                .bindPopup(this.pinTitle)
+                .bindPopup(this.label(this.pinTitle))
                 .openPopup();
             this.markers.push({
                 lat: this.inputLat,
@@ -617,13 +654,14 @@ export class WebwriterMap extends LitElementWw {
     }
 
     private loadObjects() {
+        if (!this.map) return;
         for (const o of Object.values(this.objects)) {
             const layer = drawObject(o);
             if (!layer) continue;
             layer.addTo(this.map);
             layer.id = o.id;
             layer.on('click', (e: L.LeafletEvent) => this.selectObject(o.type, e));
-            if (o.label) layer.bindTooltip(o.label, { direction: 'center' });
+            if (o.label) layer.bindTooltip(this.label(o.label), { direction: 'center' });
             bindShapeKeys(layer, () => this.#permissions.editing);
         }
     }

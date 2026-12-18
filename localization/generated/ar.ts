@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `بيانات GeoJSON غير صالحة.`,
+'map-load-error': `تعذّر تحميل الخريطة. تحقّق من اتصالك بالإنترنت.`,
       's10ef8df6dd94e473': `عنوان URL لمربعات الخريطة المخصصة`,
 's126e8d634c216da7': `استيراد GeoJSON`,
 's1bcea0c68ac23efb': `إضافة دبوس`,

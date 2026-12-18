@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `دادهٔ GeoJSON نامعتبر است.`,
+'map-load-error': `نقشه بارگیری نشد. اتصال اینترنت خود را بررسی کنید.`,
       's10ef8df6dd94e473': `نشانی اینترنتی کاشی سفارشی`,
 's126e8d634c216da7': `واردکردن GeoJSON`,
 's1bcea0c68ac23efb': `افزودن نشانگر`,

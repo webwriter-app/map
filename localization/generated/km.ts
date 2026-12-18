@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON មិនត្រឹមត្រូវទេ។`,
+'map-load-error': `មិនអាចផ្ទុកផែនទីបានទេ។ សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក។`,
       's10ef8df6dd94e473': `URL ក្រឡាផែនទីផ្ទាល់ខ្លួន`,
 's126e8d634c216da7': `នាំចូល GeoJSON`,
 's1bcea0c68ac23efb': `បន្ថែមម្ជុល`,

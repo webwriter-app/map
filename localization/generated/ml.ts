@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON അസാധുവാണ്.`,
+'map-load-error': `മാപ്പ് ലോഡ് ചെയ്യാനായില്ല. നിങ്ങളുടെ ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.`,
       's10ef8df6dd94e473': `ഇഷ്ടാനുസൃത ഭൂപട ടൈലിന്റെ URL`,
 's126e8d634c216da7': `GeoJSON ഇറക്കുമതി ചെയ്യുക`,
 's1bcea0c68ac23efb': `അടയാളം ചേർക്കുക`,

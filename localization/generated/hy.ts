@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Անվավեր GeoJSON։`,
+'map-load-error': `Չհաջողվեց բեռնել քարտեզը։ Ստուգեք ինտերնետ կապը։`,
       's10ef8df6dd94e473': `Անհատական սալիկի URL`,
 's126e8d634c216da7': `Ներմուծել GeoJSON`,
 's1bcea0c68ac23efb': `Ավելացնել նշիչ`,

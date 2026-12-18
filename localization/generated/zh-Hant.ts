@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON 無效。`,
+'map-load-error': `無法載入地圖。請檢查網路連線。`,
       's10ef8df6dd94e473': `自訂地圖圖磚網址`,
 's126e8d634c216da7': `匯入 GeoJSON`,
 's1bcea0c68ac23efb': `新增針腳`,

@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `נתוני GeoJSON אינם תקינים.`,
+'map-load-error': `לא ניתן לטעון את המפה. יש לבדוק את החיבור לאינטרנט.`,
       's10ef8df6dd94e473': `כתובת URL מותאמת אישית לאריח`,
 's126e8d634c216da7': `ייבוא GeoJSON`,
 's1bcea0c68ac23efb': `הוספת סמן`,

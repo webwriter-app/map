@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Невалиден GeoJSON.`,
+'map-load-error': `Картата не може да се вчита. Проверете ја интернет-врската.`,
       's10ef8df6dd94e473': `Прилагодена URL-адреса за плочка`,
 's126e8d634c216da7': `Увези GeoJSON`,
 's1bcea0c68ac23efb': `Додај ознака`,

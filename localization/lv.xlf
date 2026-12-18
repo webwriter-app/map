@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Augstums</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Neizdevās ielādēt karti. Pārbaudiet interneta savienojumu.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>Nederīgs GeoJSON.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

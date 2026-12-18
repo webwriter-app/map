@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>高さ</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>地図を読み込めませんでした。インターネット接続を確認してください。</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON が無効です。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

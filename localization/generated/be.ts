@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Няправільны GeoJSON.`,
+'map-load-error': `Не ўдалося загрузіць карту. Праверце злучэнне з інтэрнэтам.`,
       's10ef8df6dd94e473': `URL уласнага тайла`,
 's126e8d634c216da7': `Імпартаваць GeoJSON`,
 's1bcea0c68ac23efb': `Дадаць метку`,

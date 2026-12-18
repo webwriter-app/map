@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Dherer</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Khariidadda lama soo gelin karin. Hubi xiriirkaaga internetka.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON sax ma aha.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

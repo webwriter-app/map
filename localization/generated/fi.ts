@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Virheellinen GeoJSON.`,
+'map-load-error': `Karttaa ei voitu ladata. Tarkista internetyhteytesi.`,
       's10ef8df6dd94e473': `Mukautettujen karttatiilien URL`,
 's126e8d634c216da7': `Tuo GeoJSON`,
 's1bcea0c68ac23efb': `Lisää tappi`,

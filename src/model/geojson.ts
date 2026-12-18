@@ -4,28 +4,52 @@ type Position = [number, number];
 type Geometry = { type: string; coordinates?: unknown; geometries?: Geometry[] };
 export type GeoFeature = { type: 'Feature'; geometry: Geometry | null; properties: Record<string, unknown> | null; id?: string | number };
 
-const GEOMETRY_TYPES = ['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'];
 const STYLE_KEYS = ['borderColor', 'fillColor', 'borderOpacity', 'fillOpacity', 'label'] as const;
 
 const toPosition = (p: Point): Position => [p.lng, p.lat];
 const fromPosition = (p: Position): Point => ({ lat: p[1], lng: p[0] });
-const isPosition = (p: unknown): p is Position => Array.isArray(p) && p.length >= 2 && typeof p[0] === 'number' && typeof p[1] === 'number';
+const isPosition = (p: unknown): p is Position => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite);
 const isRing = (r: unknown): r is Position[] => Array.isArray(r) && r.length > 0 && r.every(isPosition);
 const closeRing = (ring: Position[]): Position[] => (ring.length && ring.at(0)!.join() !== ring.at(-1)!.join() ? [...ring, ring[0]] : ring);
 const openRing = (ring: Position[]): Position[] => (ring.length > 1 && ring.at(0)!.join() === ring.at(-1)!.join() ? ring.slice(0, -1) : ring);
 
+/** Check the coordinate arrays before handing a complete overlay to Leaflet. */
+function isGeometry(g: Geometry | null | undefined, depth = 0): boolean {
+    if (!g || depth > 32) return false;
+    const c = g.coordinates;
+    switch (g.type) {
+        case 'GeometryCollection':
+            return Array.isArray(g.geometries) && g.geometries.every((item) => isGeometry(item, depth + 1));
+        case 'Point':
+            return isPosition(c);
+        case 'MultiPoint':
+        case 'LineString':
+            return Array.isArray(c) && c.every(isPosition);
+        case 'MultiLineString':
+        case 'Polygon':
+            return Array.isArray(c) && c.every(isRing);
+        case 'MultiPolygon':
+            return Array.isArray(c) && c.every((polygon) => Array.isArray(polygon) && polygon.every(isRing));
+        default:
+            return false;
+    }
+}
+
+function isFeature(feature: GeoFeature) {
+    return feature?.type === 'Feature' && (feature.geometry === null || isGeometry(feature.geometry));
+}
+
 /** The features of a GeoJSON text, or `undefined` when the text is not GeoJSON. Bare geometries are wrapped. */
 export function readFeatures(text: string): GeoFeature[] | undefined {
-    let parsed: any;
+    let parsed;
     try {
         parsed = JSON.parse(text);
     } catch {
         return undefined;
     }
-    if (!parsed || typeof parsed !== 'object') return undefined;
-    if (parsed.type === 'FeatureCollection') return Array.isArray(parsed.features) && parsed.features.every((f: any) => f?.type === 'Feature') ? parsed.features : undefined;
-    if (parsed.type === 'Feature') return [parsed];
-    if (parsed.type === 'GeometryCollection' || GEOMETRY_TYPES.includes(parsed.type)) return [{ type: 'Feature', geometry: parsed, properties: null }];
+    if (parsed?.type === 'FeatureCollection') return Array.isArray(parsed.features) && parsed.features.every(isFeature) ? parsed.features : undefined;
+    if (isFeature(parsed)) return [parsed];
+    if (isGeometry(parsed)) return [{ type: 'Feature', geometry: parsed, properties: null }];
     return undefined;
 }
 

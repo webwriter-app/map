@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Neveljaven GeoJSON.`,
+'map-load-error': `Zemljevida ni bilo mogoče naložiti. Preverite internetno povezavo.`,
       's10ef8df6dd94e473': `URL ploščic zemljevida po meri`,
 's126e8d634c216da7': `Uvozi GeoJSON`,
 's1bcea0c68ac23efb': `Dodajanje zatiča`,

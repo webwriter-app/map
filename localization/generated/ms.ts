@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON tidak sah.`,
+'map-load-error': `Peta tidak dapat dimuatkan. Semak sambungan internet anda.`,
       's10ef8df6dd94e473': `URL jubin tersuai`,
 's126e8d634c216da7': `Import GeoJSON`,
 's1bcea0c68ac23efb': `Tambah penanda`,

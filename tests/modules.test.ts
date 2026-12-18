@@ -1,7 +1,9 @@
 /// <reference types="mocha" />
+import { readWidgetOption, widgetControls, widgetOptionAttributeValue } from "@webwriter/widget/widget-options";
 import "mocha/mocha.js";
 import { getMochaConfig } from "@webwriter/build/test";
 import L from "leaflet";
+import { getWorkerUrl, setWorkerUrl } from "maplibre-gl";
 import "../src/widgets/webwriter-map";
 import { assert, equal, until, mount, edit, block, data, settle, holder, cleanup } from "./helpers";
 
@@ -15,6 +17,52 @@ describe("<webwriter-map>", function () {
   before(() => customElements.whenDefined("webwriter-map"));
   afterEach(cleanup);
 
+
+  it("shares the bundled worker until the last map leaves and respects a host override", async function () {
+    const first = await mount();
+    const url = getWorkerUrl();
+    assert(url.startsWith("blob:"), "worker bundled with the map");
+    assert((await (await fetch(url)).text()).length > 1000, "worker contains code");
+    const second: any = document.createElement("webwriter-map");
+    holder().append(second);
+    await second.updateComplete;
+    first.remove();
+    await Promise.resolve();
+    equal(getWorkerUrl(), url);
+    second.remove();
+    await Promise.resolve();
+    equal(getWorkerUrl(), "");
+    const hostUrl = URL.createObjectURL(new Blob([""], { type: "text/javascript" }));
+    try {
+      setWorkerUrl(hostUrl);
+      const el = await mount('customtileurl="data:image/png;base64,AA=="');
+      el.remove();
+      await Promise.resolve();
+      equal(getWorkerUrl(), hostUrl);
+    } finally {
+      setWorkerUrl("");
+      URL.revokeObjectURL(hostUrl);
+    }
+  });
+
+  it("keeps a reader's view across moves and reconnection without overwriting the start view", async function () {
+    const el = await mount("allowpanning");
+    const original = el.map;
+    original.setView([51, 8], 12, { animate: false });
+    holder().append(el);
+    await settle(el);
+    assert(el.map === original, "synchronous move kept the map");
+    el.remove();
+    await Promise.resolve();
+    assert(!el.map, "released on detach");
+    holder().append(el);
+    await settle(el);
+    assert(el.map && el.map !== original, "restored on reconnect");
+    equal(el.map.getZoom(), 12);
+    equal(el.initialZoom, 14);
+    equal(data(el).initialPos, { lat: 50.775, lng: 6.085 });
+    equal(el.shadowRoot.querySelectorAll(".leaflet-map-pane").length, 1);
+  });
 
   it("read mode: the authored data block positions the map", async function () {
     const el = await mount();
@@ -46,9 +94,9 @@ describe("<webwriter-map>", function () {
 
   it("allowPanning is declared as a permission of the widget", async function () {
     const el = await mount();
-    equal(Object.keys(el.permissions), ["allowPanning"]);
-    equal(Object.keys((customElements.get("webwriter-map") as any).permissions), ["allowPanning"]);
-    equal(el.permissions.allowPanning.label, "Allow student movement");
+    equal(el.options.allowPanning.type, "checkbox");
+    equal(el.options.allowPanning.permission, true);
+    equal(el.options.allowPanning.label, "Allow student movement");
   });
 
 
@@ -149,17 +197,26 @@ describe("<webwriter-map>", function () {
     const el = await edit();
     let changed = 0;
     el.addEventListener("optionschange", () => changed++);
-    await until(() => el.options.initialZoom.label === "Anfängliche Zoomstufe", "German option label");
-    equal(el.permissions.allowPanning.label, "Bewegung durch Schüler zulassen");
-    equal(typeof (customElements.get("webwriter-map") as any).options.initialZoom.label, "function", "static label is a function of the widget");
+    await until(() => el.options.map.controls.initialZoom.label === "Anfängliche Zoomstufe", "German option label");
+    equal(el.options.allowPanning.label, "Bewegung durch Schüler zulassen");
+    equal(typeof el.options.map.controls.initialZoom.label, "string", "read the localized label from the instance");
     holder().removeAttribute("lang");
-    await until(() => el.options.initialZoom.label === "Initial zoom", "English again");
+    await until(() => el.options.map.controls.initialZoom.label === "Initial zoom", "English again");
   });
 
   it("language: an explicit lang on the widget changes the language", async function () {
     const el = await edit('lang="fr"');
     await until(() => el.localize.getLocale() === "fr", "French");
     await el.updateComplete;
+  });
+
+  it("renders a pin title as text, even when it contains markup", async function () {
+    const title = "<em>Campus</em>";
+    const el = await mount("allowpanning", JSON.stringify({ markers: [{ lat: 51, lng: 10, title }] }));
+    el.markerLayer.getLayers()[0].openPopup();
+    const content = el.shadowRoot.querySelector(".leaflet-popup-content");
+    equal(content.textContent, title);
+    assert(!content.querySelector("em"), "pin markup stays inert");
   });
 
   it("pins are drawn once, also after the base layer or the GeoJSON changes", async function () {
@@ -285,6 +342,69 @@ describe("<webwriter-map>", function () {
     equal(el.printSnapshots.length, 0, "no print listener after disconnect");
   });
 
+  it("persists both bounds settings and updates the maximum zoom without reloading", async function () {
+    const el = await edit('maxzoom="16"');
+    const read = () => readWidgetOption(el, "boundsActive", widgetControls(el).fields.boundsActive, "en");
+    const option = read();
+    equal(option.attribute, "no-bounds");
+    equal(option.value, true);
+    el.setAttribute(option.attribute!, widgetOptionAttributeValue(option.type, false, false, option.inverted)!);
+    await el.updateComplete;
+    equal(el.boundsActive, false);
+    equal(read().value, false);
+    equal(el.map.getMaxZoom(), 20);
+    const reopened = await mount('maxzoom="16" no-bounds allowpanning');
+    equal(reopened.boundsActive, false);
+    equal(reopened.map.getMaxZoom(), 20);
+    reopened.removeAttribute("no-bounds");
+    await reopened.updateComplete;
+    equal(reopened.boundsActive, true);
+    equal(reopened.map.getMaxZoom(), 16);
+  });
+
+  it("applies permission changes without loosening a reader's fixed zoom", async function () {
+    const el = await mount();
+    const map = el.map;
+    el.setAttribute("no-bounds", "");
+    await el.updateComplete;
+    equal(map.getMaxZoom(), 14);
+    el.setAttribute("allowpanning", "");
+    await until(() => map.keyboard.enabled(), "keyboard panning enabled");
+    equal(map.getMaxZoom(), 20);
+    equal(map.touchZoom.enabled(), true);
+    el.removeAttribute("allowpanning");
+    await until(() => !map.keyboard.enabled(), "keyboard panning disabled");
+    equal(map.touchZoom.enabled(), false);
+    equal(map.getMinZoom(), 14);
+    equal(map.getMaxZoom(), 14);
+  });
+
+  it("reports a missing base map, ignores stale tiles and clears the notice on recovery", async function () {
+    const el = await edit();
+    el.customTileUrl = "https://example.invalid/{z}/{x}/{y}.png";
+    await el.updateComplete;
+    const original = block(el).textContent;
+    const tiles = () => {
+      let layer: L.TileLayer | undefined;
+      el.map.eachLayer((item: L.Layer) => { if (item instanceof L.TileLayer) layer = item; });
+      return layer!;
+    };
+    const status = () => el.shadowRoot.querySelector('[role="status"]').textContent.trim();
+    const first = tiles();
+    first.fire("loading").fire("tileerror").fire("load");
+    await el.updateComplete;
+    assert(status().includes("internet"), "offline notice");
+    el.ownerDocument.defaultView.dispatchEvent(new Event("online"));
+    await el.updateComplete;
+    const second = tiles();
+    assert(second !== first, "retried the base layer");
+    first.fire("loading").fire("tileerror").fire("load");
+    second.fire("loading").fire("tileload").fire("tileerror").fire("load");
+    await el.updateComplete;
+    equal(status(), "");
+    equal(block(el).textContent, original);
+  });
+
   it("actions: resetBounds and importGeoJSON still work", async function () {
     const el = await edit();
     el.mapBounds = [[1, 1], [2, 2]]; el.maxZoom = 8; el.boundsActive = true;
@@ -293,9 +413,9 @@ describe("<webwriter-map>", function () {
     await until(() => !data(el).mapBounds, "bounds removed from the block");
     equal(el.boundsActive, false);
     const geo = { type: "FeatureCollection", features: [] };
-    await el.importGeoJSON([new File([JSON.stringify(geo)], "a.geojson")]);
+    (await el.importGeoJSON([new File([JSON.stringify(geo)], "a.geojson")]))();
     await until(() => data(el).geoJSON === JSON.stringify(geo), "geoJSON in the block");
-    equal(Object.keys(el.actions), ["resetBounds", "addPin", "importGeoJSON"]);
+    equal(Object.keys(widgetControls(el).buttons), ["exportGeoJSON", "resetBounds", "addPin", "importGeoJSON"]);
   });
 
 
@@ -309,10 +429,10 @@ describe("<webwriter-map>", function () {
     };
     const full = () => `{"initialPos":{"lat":50.775,"lng":6.085},"geoJSON":${JSON.stringify(JSON.stringify(overlay))},"markers":[{"lat":50.7,"lng":6,"title":"Aachen"},{"lat":1,"lng":2}],"objects":${JSON.stringify(shapes)}}`;
 
-    it("declares the conversion maps", async function () {
-      const cls: any = customElements.get("webwriter-map");
-      equal(Object.keys(cls.convertFrom), [".geojson", "application/geo+json"]);
-      equal(Object.keys(cls.convertTo), ["application/geo+json"]);
+    it("declares file actions for GeoJSON", function () {
+      const el = document.createElement("webwriter-map") as any;
+      equal(el.options.map.controls.importGeoJSON.type, "file");
+      equal(typeof el.exportGeoJSON, "function");
     });
 
     it("export: overlay, pins and shapes in one FeatureCollection", async function () {
@@ -329,17 +449,53 @@ describe("<webwriter-map>", function () {
 
     it("import: a foreign file becomes the overlay and keeps pins and shapes", async function () {
       const el = await edit();
-      const apply = await el.importFile(new File([JSON.stringify(overlay)], "a.geojson"));
+      const apply = await el.importGeoJSON([new File([JSON.stringify(overlay)], "a.geojson")]);
       equal(el.geoJSON, "", "unchanged before apply");
       apply();
       await until(() => data(el).geoJSON === JSON.stringify(overlay), "overlay in the block");
     });
 
+    it("ships the GeoJSON point images and keeps its accessible name when reopened", async function () {
+      const el = await mount("", full());
+      const pin = () => el.shadowRoot.querySelector("img.leaflet-marker-icon");
+      const shadow = () => el.shadowRoot.querySelector("img.leaflet-marker-shadow");
+      await until(() => pin()?.naturalWidth && shadow()?.naturalWidth, "embedded marker and shadow");
+      assert(pin().src.startsWith("data:image/png"), "the icon is local");
+      assert(shadow().src.startsWith("data:image/png"), "the shadow is local");
+      equal(pin().alt, "Aachen");
+      el.geoJSON = "";
+      await until(() => !pin(), "overlay removed");
+      el.geoJSON = JSON.stringify(overlay);
+      await until(() => pin()?.naturalWidth, "reloaded overlay");
+      equal(pin().alt, "Aachen");
+    });
+
+    it("keeps the previous overlay when the GeoJSON text is invalid", async function () {
+      const el = await edit();
+      const input = el.shadowRoot.querySelector('sl-input[label="GeoJSON"]');
+      const change = async (value: string) => {
+        input.value = value;
+        await input.updateComplete;
+        input.dispatchEvent(new CustomEvent("sl-change", { bubbles: true }));
+      };
+      await change(JSON.stringify(overlay));
+      await until(() => data(el).geoJSON === JSON.stringify(overlay), "overlay");
+      await change('{"type":"Point","coordinates":[]}');
+      assert(!input.checkValidity(), "invalid coordinate array");
+      equal(el.geoJSON, JSON.stringify(overlay));
+      equal(data(el).geoJSON, JSON.stringify(overlay));
+      await change("");
+      assert(input.checkValidity(), "a cleared input removes the overlay");
+      await until(() => data(el).geoJSON === "", "overlay cleared");
+    });
+
     it("import: invalid files are refused and change nothing", async function () {
       const el = await mount("", full());
-      for (const text of ["not json", '{"type":"Topology"}', "[]"]) {
+      for (const text of ["not json", '{"type":"Topology"}', "[]", '{"type":"Point","coordinates":["a",0]}',
+          '{"type":"Feature","geometry":{"type":"LineString","coordinates":[[1]]}}',
+          '{"type":"GeometryCollection","geometries":[{"type":"Point","coordinates":[]}]}']) {
         let message = "";
-        try { await el.importFile(new File([text], "x.geojson")); } catch (e: any) { message = e.message; }
+        try { await el.importGeoJSON([new File([text], "x.geojson")]); } catch (e: any) { message = e.message; }
         equal(message, "The selected file does not contain GeoJSON.");
       }
       equal(el.markers.length, 2);
@@ -350,7 +506,7 @@ describe("<webwriter-map>", function () {
       const text = await source.exportGeoJSON().text();
       cleanup();
       const el = await edit();
-      (await el.importFile(new File([text], "map.geojson")))();
+      (await el.importGeoJSON([new File([text], "map.geojson")]))();
       await until(() => data(el).objects?.r, "shapes in the block");
       const d = data(el);
       equal(JSON.parse(d.geoJSON), overlay);

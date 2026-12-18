@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ungültiges GeoJSON.`,
+'map-load-error': `Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung.`,
       's10ef8df6dd94e473': `URL für benutzerdefinierte Kartenkacheln`,
 's126e8d634c216da7': `GeoJSON importieren`,
 's1bcea0c68ac23efb': `Pin hinzufügen`,

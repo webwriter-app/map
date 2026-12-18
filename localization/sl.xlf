@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Višina</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Zemljevida ni bilo mogoče naložiti. Preverite internetno povezavo.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>Neveljaven GeoJSON.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

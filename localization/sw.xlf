@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Urefu</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Ramani haikuweza kupakiwa. Angalia muunganisho wako wa intaneti.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON si sahihi.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

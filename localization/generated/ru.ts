@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Некорректный GeoJSON.`,
+'map-load-error': `Не удалось загрузить карту. Проверьте подключение к интернету.`,
       's10ef8df6dd94e473': `URL пользовательских тайлов карты`,
 's126e8d634c216da7': `Импортировать GeoJSON`,
 's1bcea0c68ac23efb': `Добавить булавку`,

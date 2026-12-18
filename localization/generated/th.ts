@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON ไม่ถูกต้อง`,
+'map-load-error': `โหลดแผนที่ไม่ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต`,
       's10ef8df6dd94e473': `URL ไทล์ที่กำหนดเอง`,
 's126e8d634c216da7': `นำเข้า GeoJSON`,
 's1bcea0c68ac23efb': `เพิ่มหมุด`,

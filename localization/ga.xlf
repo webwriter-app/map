@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Airde</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Níorbh fhéidir an léarscáil a lódáil. Seiceáil do nasc idirlín.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON neamhbhailí.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

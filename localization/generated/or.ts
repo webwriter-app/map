@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON ଅବୈଧ ଅଟେ।`,
+'map-load-error': `ମାନଚିତ୍ର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ଆପଣଙ୍କ ଇଣ୍ଟରନେଟ୍ ସଂଯୋଗ ଯାଞ୍ଚ କରନ୍ତୁ।`,
       's10ef8df6dd94e473': `ନିଜସ୍ୱ ମାନଚିତ୍ର ଖଣ୍ଡର URL`,
 's126e8d634c216da7': `GeoJSON ଆମଦାନି କରନ୍ତୁ`,
 's1bcea0c68ac23efb': `ଚିହ୍ନ ଯୋଡ଼ନ୍ତୁ`,

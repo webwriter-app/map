@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON が無効です。`,
+'map-load-error': `地図を読み込めませんでした。インターネット接続を確認してください。`,
       's10ef8df6dd94e473': `カスタム地図タイルのURL`,
 's126e8d634c216da7': `GeoJSONを読み込む`,
 's1bcea0c68ac23efb': `ピンを追加`,

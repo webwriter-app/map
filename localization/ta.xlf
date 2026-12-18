@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>உயரம்</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>வரைபடத்தை ஏற்ற முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON செல்லுபடியாகாது.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

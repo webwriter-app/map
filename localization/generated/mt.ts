@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON mhux validu.`,
+'map-load-error': `Il-mappa ma setgħetx tittella’. Iċċekkja l-konnessjoni tal-internet tiegħek.`,
       's10ef8df6dd94e473': `URL tal-madum apposta`,
 's126e8d634c216da7': `Importa GeoJSON`,
 's1bcea0c68ac23efb': `Żid markatur`,

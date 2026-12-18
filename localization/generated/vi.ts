@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON không hợp lệ.`,
+'map-load-error': `Không thể tải bản đồ. Hãy kiểm tra kết nối Internet.`,
       's10ef8df6dd94e473': `URL ô bản đồ tùy chỉnh`,
 's126e8d634c216da7': `Nhập GeoJSON`,
 's1bcea0c68ac23efb': `Thêm ghim`,

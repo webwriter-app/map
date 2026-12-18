@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Nederīgs GeoJSON.`,
+'map-load-error': `Neizdevās ielādēt karti. Pārbaudiet interneta savienojumu.`,
       's10ef8df6dd94e473': `Pielāgoto kartes mozaīkas elementu URL`,
 's126e8d634c216da7': `Importēt GeoJSON`,
 's1bcea0c68ac23efb': `Pievienot tapu`,

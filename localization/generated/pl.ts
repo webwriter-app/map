@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Nieprawidłowy GeoJSON.`,
+'map-load-error': `Nie udało się wczytać mapy. Sprawdź połączenie z internetem.`,
       's10ef8df6dd94e473': `Adres URL niestandardowych kafelków mapy`,
 's126e8d634c216da7': `Importuj GeoJSON`,
 's1bcea0c68ac23efb': `Dodaj pin`,

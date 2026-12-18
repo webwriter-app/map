@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `ልክ ያልሆነ GeoJSON።`,
+'map-load-error': `ካርታውን መጫን አልተቻለም። የበይነመረብ ግንኙነትዎን ያረጋግጡ።`,
       's10ef8df6dd94e473': `የብጁ ካርታ ክፍል URL`,
 's126e8d634c216da7': `GeoJSON አስመጣ`,
 's1bcea0c68ac23efb': `ምልክት ጨምር`,

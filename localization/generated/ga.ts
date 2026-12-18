@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON neamhbhailí.`,
+'map-load-error': `Níorbh fhéidir an léarscáil a lódáil. Seiceáil do nasc idirlín.`,
       's10ef8df6dd94e473': `URL saincheaptha tíle`,
 's126e8d634c216da7': `Iompórtáil GeoJSON`,
 's1bcea0c68ac23efb': `Cuir marcóir leis`,

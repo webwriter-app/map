@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ógilt GeoJSON.`,
+'map-load-error': `Ekki tókst að hlaða kortinu. Athugaðu nettenginguna.`,
       's10ef8df6dd94e473': `Sérsniðin slóð kortaflísa`,
 's126e8d634c216da7': `Flytja inn GeoJSON`,
 's1bcea0c68ac23efb': `Bæta við merki`,

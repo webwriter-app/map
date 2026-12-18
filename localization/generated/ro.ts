@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON nevalid.`,
+'map-load-error': `Harta nu a putut fi încărcată. Verificați conexiunea la internet.`,
       's10ef8df6dd94e473': `URL pentru dale personalizate de hartă`,
 's126e8d634c216da7': `Importă GeoJSON`,
 's1bcea0c68ac23efb': `Adaugă știft`,

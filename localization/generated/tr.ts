@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Geçersiz GeoJSON.`,
+'map-load-error': `Harita yüklenemedi. İnternet bağlantınızı kontrol edin.`,
       's10ef8df6dd94e473': `Özel harita döşemesi URL’si`,
 's126e8d634c216da7': `GeoJSON içe aktar`,
 's1bcea0c68ac23efb': `Pin Ekle`,

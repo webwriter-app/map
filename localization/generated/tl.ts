@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Hindi wasto ang GeoJSON.`,
+'map-load-error': `Hindi ma-load ang mapa. Tingnan ang koneksyon mo sa internet.`,
       's10ef8df6dd94e473': `Pasadyang URL ng tile`,
 's126e8d634c216da7': `Mag-import ng GeoJSON`,
 's1bcea0c68ac23efb': `Magdagdag ng pin`,

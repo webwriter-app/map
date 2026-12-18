@@ -6,6 +6,7 @@ import type SlSwitch from '@shoelace-style/shoelace/dist/components/switch/switc
 import squareMinus from '@tabler/icons/outline/square-minus.svg';
 import squarePlus from '@tabler/icons/outline/square-plus.svg';
 import { RASTER_TILES, VECTOR_TILES } from '../model/map-data';
+import { readFeatures } from '../model/geojson';
 
 /** The settings of the map widget that the toolbox changes. */
 export interface ToolboxHost {
@@ -23,7 +24,7 @@ export function mapToolbox(host: ToolboxHost) {
             <sl-details summary=${host.msg('Movement')} class="custom-icons">
                 <sl-icon slot="expand-icon" src=${squarePlus}></sl-icon>
                 <sl-icon slot="collapse-icon" src=${squareMinus}></sl-icon>
-                <sl-switch id="switchStudentPanning" size="small" @sl-change=${(e: Event)=>{host.allowPanning = (e.target as SlSwitch).checked}}>${host.msg('Allow student movement')}</sl-switch>
+                <sl-switch id="switchStudentPanning" size="small" ?checked=${!!host.allowPanning} @sl-change=${(e: Event)=>{host.allowPanning = (e.target as SlSwitch).checked}}>${host.msg('Allow student movement')}</sl-switch>
             </sl-details>
             <sl-details summary=${host.msg('Advanced')} class="custom-icons">
                 <sl-icon slot="expand-icon" src=${squarePlus}></sl-icon>
@@ -62,9 +63,13 @@ export function mapToolbox(host: ToolboxHost) {
                 ></sl-input>
                 <sl-input
                     label="GeoJSON"
-                    value=${host.geoJSON}
+                    .value=${host.geoJSON}
+                    @sl-input=${(e: Event) => (e.target as SlInput).setCustomValidity('')}
                     @sl-change=${(e: Event) => {
-                        host.geoJSON = (e.target as SlInput).value;
+                        const field = e.target as SlInput;
+                        const valid = !field.value.trim() || readFeatures(field.value);
+                        field.setCustomValidity(valid ? '' : host.msg('Invalid GeoJSON.', { id: 'invalid-geojson' }));
+                        if (field.reportValidity()) host.geoJSON = field.value.trim();
                     }}
                 ></sl-input>
             </sl-details>

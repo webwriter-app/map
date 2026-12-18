@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON చెల్లదు.`,
+'map-load-error': `మ్యాప్‌ను లోడ్ చేయలేకపోయాము. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.`,
       's10ef8df6dd94e473': `అనుకూల టైల్ URL`,
 's126e8d634c216da7': `GeoJSON దిగుమతి చేయి`,
 's1bcea0c68ac23efb': `గుర్తు జోడించు`,

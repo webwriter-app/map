@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Netinkamas GeoJSON.`,
+'map-load-error': `Nepavyko įkelti žemėlapio. Patikrinkite interneto ryšį.`,
       's10ef8df6dd94e473': `Pasirinktinių žemėlapio plytelių URL`,
 's126e8d634c216da7': `Importuoti „GeoJSON“`,
 's1bcea0c68ac23efb': `Pridėti smeigtuką`,

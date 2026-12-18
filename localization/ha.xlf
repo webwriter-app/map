@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Tsawo</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>An kasa loda taswirar. Duba haɗin intanet ɗinka.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON ba daidai ba ne.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ongeldige GeoJSON.`,
+'map-load-error': `De kaart kan niet worden geladen. Controleer je internetverbinding.`,
       's10ef8df6dd94e473': `URL voor aangepaste kaarttegels`,
 's126e8d634c216da7': `GeoJSON importeren`,
 's1bcea0c68ac23efb': `Speld toevoegen`,

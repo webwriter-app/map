@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON no vàlid.`,
+'map-load-error': `No s’ha pogut carregar el mapa. Comprova la connexió a Internet.`,
       's10ef8df6dd94e473': `URL de rajola personalitzada`,
 's126e8d634c216da7': `Importa GeoJSON`,
 's1bcea0c68ac23efb': `Afegeix una marca`,
