@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON жарамсыз.`,
+'map-load-error': `Картаны жүктеу мүмкін болмады. Интернет қосылымын тексеріңіз.`,
       's10ef8df6dd94e473': `Реттелетін тақта URL-і`,
 's126e8d634c216da7': `GeoJSON импорттау`,
 's1bcea0c68ac23efb': `Белгі қосу`,

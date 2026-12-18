@@ -18,7 +18,7 @@ export function freezeVectorLayers(map: L.Map): Snapshot[] {
         try {
             const canvas = gl.getCanvas();
             gl.redraw();
-            const image = document.createElement('canvas');
+            const image = canvas.ownerDocument.createElement('canvas');
             image.width = canvas.width;
             image.height = canvas.height;
             image.className = canvas.className;

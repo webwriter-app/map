@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>높이</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>지도를 불러올 수 없습니다. 인터넷 연결을 확인하세요.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON이 올바르지 않습니다.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

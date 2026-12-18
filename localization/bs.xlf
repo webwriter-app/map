@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Visina</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Karta se nije mogla učitati. Provjerite internetsku vezu.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>Neispravan GeoJSON.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

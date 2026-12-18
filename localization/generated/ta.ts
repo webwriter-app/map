@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON செல்லுபடியாகாது.`,
+'map-load-error': `வரைபடத்தை ஏற்ற முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.`,
       's10ef8df6dd94e473': `தனிப்பயன் வரைபட ஓடு URL`,
 's126e8d634c216da7': `GeoJSON இறக்குமதி செய்`,
 's1bcea0c68ac23efb': `இடக்குறியைச் சேர்`,

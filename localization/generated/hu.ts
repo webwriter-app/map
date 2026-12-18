@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Érvénytelen GeoJSON.`,
+'map-load-error': `Nem sikerült betölteni a térképet. Ellenőrizze az internetkapcsolatot.`,
       's10ef8df6dd94e473': `Egyéni térképcsempék URL-címe`,
 's126e8d634c216da7': `GeoJSON importálása`,
 's1bcea0c68ac23efb': `Tű hozzáadása`,

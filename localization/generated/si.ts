@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON වලංගු නැත.`,
+'map-load-error': `සිතියම පූරණය කළ නොහැකි විය. ඔබේ අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.`,
       's10ef8df6dd94e473': `අභිරුචි සිතියම් කොටසේ URL`,
 's126e8d634c216da7': `GeoJSON ආයාත කරන්න`,
 's1bcea0c68ac23efb': `සලකුණක් එක් කරන්න`,

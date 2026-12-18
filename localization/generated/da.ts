@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ugyldig GeoJSON.`,
+'map-load-error': `Kortet kunne ikke indlæses. Kontrollér din internetforbindelse.`,
       's10ef8df6dd94e473': `URL til brugerdefinerede kortfliser`,
 's126e8d634c216da7': `Importér GeoJSON`,
 's1bcea0c68ac23efb': `Tilføj pin`,

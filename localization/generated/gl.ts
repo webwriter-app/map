@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON non válido.`,
+'map-load-error': `Non se puido cargar o mapa. Comproba a conexión á Internet.`,
       's10ef8df6dd94e473': `URL de mosaico personalizado`,
 's126e8d634c216da7': `Importar GeoJSON`,
 's1bcea0c68ac23efb': `Engadir marcador`,

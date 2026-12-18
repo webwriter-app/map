@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Chiều cao</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Không thể tải bản đồ. Hãy kiểm tra kết nối Internet.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON không hợp lệ.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

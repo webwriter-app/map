@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON non valido.`,
+'map-load-error': `Impossibile caricare la mappa. Controlla la connessione a Internet.`,
       's10ef8df6dd94e473': `URL delle tessere personalizzate`,
 's126e8d634c216da7': `Importa GeoJSON`,
 's1bcea0c68ac23efb': `Aggiungi Pin`,

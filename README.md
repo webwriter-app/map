@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Map (`@webwriter/map@3.2.0`)
-[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/map`
+# Map (`@webwriter/map@3.3.0`)
+[License: MIT](LICENSE) · Version 3.3.0 · `npm install @webwriter/map`
 
 Explore geographic maps with terrain options, custom tiles, and GeoJSON support.
 <!-- webwriter:metadata:end -->
@@ -48,13 +48,13 @@ drags the handles of existing shapes; there are no tools to draw new shapes or t
 
 | Name (Attribute Name) | Type | Description | Default |
 | :-- | :-- | :-- | :-- |
-| `maxzoom` | `number \| undefined` | Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own maximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies while `boundsactive` is on. | - |
+| `maxzoom` | `number \| undefined` | Highest zoom level readers can reach, an integer from 0 to 20 and at least `initialzoom`. Without it the base map's own maximum applies: 17 for OpenTopoMap, 18 for the other raster maps, 20 for vector styles. Applies unless `no-bounds` is set. | - |
 | `minzoom` | `number \| undefined` | Lowest zoom level readers can reach, an integer from 0 to 20 and at most `initialzoom`, so that they stay near the region. Without it: 0 (whole world). | - |
 | `initialzoom` | `number` | Zoom level of the start view, an integer from 0 (whole world) to 20 (buildings): about 3 for a continent, 5 to 6 for a country, 10 to 11 for a city, 15 for streets. Readers without `allowpanning` keep this zoom. When the author zooms the map in edit mode, the new zoom is stored here. To show all pins at the start, put `initialPos` at their middle and take the largest zoom at which they fit with a margin: each step halves the view, and a map W px wide and H px high spans about 1.4 × W / 2^zoom degrees of longitude and, in mid-latitudes, H / 2^zoom degrees of latitude (800 × 500 px: 18° × 8° at zoom 6, 9° × 4° at zoom 7); a narrow screen shows less. | `5` |
 | `vectorstyle` | `string \| undefined` | Fixes the base map and hides the layer switcher: `https://tiles.openfreemap.org/styles/` followed by `liberty`, `bright`, `positron` (pale and plain, so pins and shapes stand out), `dark` or `fiord` (dark blue), or another MapLibre style URL. The raster maps (OpenStreetMap, OpenTopoMap, satellite) cannot be fixed. Without it readers choose among these styles and the raster maps, starting with Liberty. | `undefined` |
 | `mapwidth` | `number` | Width of the map in percent of the widget's width, 10 to 100, but at least 280 px. | `100` |
 | `mapheight` | `number` | Height of the map in CSS pixels, 200 to 1200 (smaller values render 200 px high). Fullscreen fills the screen. | `500` |
-| `boundsactive` | `boolean` | Whether `mapBounds` and `maxzoom` are enforced. An absent attribute also means on, so markup cannot switch it off: for an unconstrained map, leave out `mapBounds` and `maxzoom`. `resetBounds()` turns it off for the session. | `true` |
+| `boundsActive` (`no-bounds`) | `boolean` | Enforce `mapBounds` and `maxzoom` by default. The drawer saves an unchecked box as `no-bounds`. | `true` |
 | `allowpanning` | `boolean \| undefined` | Lets readers pan, zoom, switch the base map, open pin popups and see shape labels. Without it they get a fixed view of `initialPos` at `initialzoom` that ignores the pointer; in edit mode the map always moves. The editor's "Allow student movement" switch sets it. | - |
 
 **Legacy attributes:** `geojson` (read in old documents; do not use them).
@@ -97,7 +97,7 @@ drags the handles of existing shapes; there are no tools to draw new shapes or t
       "default": {}
     },
     "mapBounds": {
-      "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced while boundsactive is on (the default). Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
+      "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced unless the widget has the no-bounds attribute. Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
       "type": "array",
       "minItems": 2,
       "items": {
@@ -497,19 +497,18 @@ drags the handles of existing shapes; there are no tools to draw new shapes or t
 - `--ww-theme-accent-1`: Color of the pins and of the map's focus outline. Default: red pins, #0078a8 outline.
 
 **Methods:**
-- `importFile(file)`: Reads a GeoJSON file for WebWriter's file conversion and returns a function that applies it like `importGeoJSON()`. Nothing changes before that function runs; a file without GeoJSON is rejected with an error.
-- `importGeoJSON(files)`: GeoJSON import of an action: the first file replaces the overlay, and replaces the pins and drawings too when the file holds them (nothing is merged).
+- `importGeoJSON([file])`: Prepare a validated overlay, pins and drawings for one edit.
 - `exportGeoJSON()`: Exports the overlay, the pins and the drawn shapes as one GeoJSON FeatureCollection. Pins and shapes are tagged with a `kind` property, so that an import of the file restores them. A circle is a point with a `radius` in meters; styles are kept as properties. Base layer, view and bounds are not part of it.
 - `addPin()`: Opens the pin dialog for a pin at the center of the map.
 - `resetBounds()`: Removes the panning box and the zoom limits: clears `mapBounds`, `maxzoom` and `minzoom` and turns `boundsactive` off.
 
-**Editing config:** `label: Map` · `importFormats: .geojson, application/geo+json` · `exportFormats: application/geo+json`
+**Editing config:** `label: Map`
 
 ## Examples
 Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
 
 <details>
-<summary>Example-Location: <code>&lt;webwriter-map&gt;</code></summary>
+<summary>Example Location: <code>&lt;webwriter-map&gt;</code></summary>
 
 ```html
 <webwriter-map initialzoom="14"><script type="application/json" slot="data">{"initialPos":{"lat":50.77538727660424,"lng":6.085137849061182}}</script></webwriter-map>
@@ -518,10 +517,10 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 ## Snippets
-Examples and templates that WebWriter inserts as they are: Example-Location (`@webwriter/map/snippets/Example-Location.html`).
+Examples and templates that WebWriter inserts as they are: Example Location (`@webwriter/map/snippets/Example-Location.html`).
 
 *Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

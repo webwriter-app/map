@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>উচ্চতা</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>মানচিত্রটি লোড করা যায়নি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON সঠিক নয়।</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

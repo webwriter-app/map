@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON i pavlefshëm.`,
+'map-load-error': `Harta nuk u ngarkua dot. Kontrolloni lidhjen me internetin.`,
       's10ef8df6dd94e473': `URL e pllakës së personalizuar`,
 's126e8d634c216da7': `Importo GeoJSON`,
 's1bcea0c68ac23efb': `Shto shenjë`,

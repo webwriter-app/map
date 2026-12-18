@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>ఎత్తు</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>మ్యాప్‌ను లోడ్ చేయలేకపోయాము. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON చెల్లదు.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

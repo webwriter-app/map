@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON yaroqsiz.`,
+'map-load-error': `Xaritani yuklab boʻlmadi. Internetga ulanishni tekshiring.`,
       's10ef8df6dd94e473': `Maxsus plitka URL manzili`,
 's126e8d634c216da7': `GeoJSON import qilish`,
 's1bcea0c68ac23efb': `Belgi qo‘shish`,

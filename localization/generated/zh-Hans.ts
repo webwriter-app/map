@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON 无效。`,
+'map-load-error': `无法加载地图。请检查网络连接。`,
       's10ef8df6dd94e473': `自定义地图图块网址`,
 's126e8d634c216da7': `导入 GeoJSON`,
 's1bcea0c68ac23efb': `添加图钉`,

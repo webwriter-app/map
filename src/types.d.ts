@@ -7,3 +7,8 @@ declare module "*/locale-codes.js" {
 declare module "@webwriter/build/test" {
   export const getMochaConfig: () => Mocha.MochaOptions;
 }
+
+declare module 'worker:*' {
+  const source: string;
+  export default source;
+}

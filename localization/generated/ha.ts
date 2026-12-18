@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON ba daidai ba ne.`,
+'map-load-error': `An kasa loda taswirar. Duba haɗin intanet ɗinka.`,
       's10ef8df6dd94e473': `URL na fale-fale na musamman`,
 's126e8d634c216da7': `Shigo da GeoJSON`,
 's1bcea0c68ac23efb': `Ƙara alama`,

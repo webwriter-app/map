@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Бийиктиги</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Картаны жүктөө мүмкүн болгон жок. Интернетке туташууңузду текшериңиз.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON жараксыз.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

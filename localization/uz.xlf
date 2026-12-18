@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Bo‘yi</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Xaritani yuklab boʻlmadi. Internetga ulanishni tekshiring.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON yaroqsiz.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

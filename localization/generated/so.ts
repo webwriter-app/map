@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON sax ma aha.`,
+'map-load-error': `Khariidadda lama soo gelin karin. Hubi xiriirkaaga internetka.`,
       's10ef8df6dd94e473': `URL-ka qaybaha gaarka ah`,
 's126e8d634c216da7': `Soo geli GeoJSON`,
 's1bcea0c68ac23efb': `Ku dar calaamad`,

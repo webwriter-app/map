@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Kõrgus</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Kaarti ei õnnestunud laadida. Kontrolli internetiühendust.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>Vigane GeoJSON.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

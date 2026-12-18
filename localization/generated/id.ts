@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON tidak valid.`,
+'map-load-error': `Peta tidak dapat dimuat. Periksa koneksi internet Anda.`,
       's10ef8df6dd94e473': `URL ubin peta khusus`,
 's126e8d634c216da7': `Impor GeoJSON`,
 's1bcea0c68ac23efb': `Tambahkan Pin`,

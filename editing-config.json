@@ -298,14 +298,7 @@
       "sw": "Ramani",
       "ha": "Taswira",
       "af": "Kaart"
-    },
-    "importFormats": [
-      ".geojson",
-      "application/geo+json"
-    ],
-    "exportFormats": [
-      "application/geo+json"
-    ]
+    }
   },
   "./snippets/Example-Location": {
     "label": {

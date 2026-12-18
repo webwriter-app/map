@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Vigane GeoJSON.`,
+'map-load-error': `Kaarti ei õnnestunud laadida. Kontrolli internetiühendust.`,
       's10ef8df6dd94e473': `Kohandatud kaardipaanide URL`,
 's126e8d634c216da7': `Impordi GeoJSON`,
 's1bcea0c68ac23efb': `Lisa PIN-koodi`,

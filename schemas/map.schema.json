@@ -23,7 +23,7 @@
       "default": {}
     },
     "mapBounds": {
-      "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced while boundsactive is on (the default). Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
+      "description": "Box that readers cannot pan out of: two opposite corners, usually [[south, west], [north, east]]; the box around all given points applies. Enforced unless the widget has the no-bounds attribute. Keep initialPos inside the box and leave some margin around the region: where the box is smaller than the visible map, the view stays centered on it. Leave the key out for no box.",
       "type": "array",
       "minItems": 2,
       "items": {

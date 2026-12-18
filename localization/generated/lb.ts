@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ongëltege GeoJSON.`,
+'map-load-error': `D’Kaart konnt net geluede ginn. Iwwerpréif deng Internetverbindung.`,
       's10ef8df6dd94e473': `URL vun der personaliséierter Kachel`,
 's126e8d634c216da7': `GeoJSON importéieren`,
 's1bcea0c68ac23efb': `Markéierung dobäisetzen`,

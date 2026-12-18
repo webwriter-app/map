@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Neplatný GeoJSON.`,
+'map-load-error': `Mapu sa nepodarilo načítať. Skontrolujte internetové pripojenie.`,
       's10ef8df6dd94e473': `URL vlastných dlaždíc mapy`,
 's126e8d634c216da7': `Importovať GeoJSON`,
 's1bcea0c68ac23efb': `Pridať kolík`,

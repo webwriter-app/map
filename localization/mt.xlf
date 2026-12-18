@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Għoli</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Il-mappa ma setgħetx tittella’. Iċċekkja l-konnessjoni tal-internet tiegħek.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON mhux validu.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON이 올바르지 않습니다.`,
+'map-load-error': `지도를 불러올 수 없습니다. 인터넷 연결을 확인하세요.`,
       's10ef8df6dd94e473': `사용자 지정 지도 타일 URL`,
 's126e8d634c216da7': `GeoJSON 가져오기`,
 's1bcea0c68ac23efb': `핀 추가`,

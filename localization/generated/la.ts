@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON non validum.`,
+'map-load-error': `Tabula geographica aperiri non potuit. Conexum cum interrete verifica.`,
       's10ef8df6dd94e473': `URL tegulae propriae`,
 's126e8d634c216da7': `GeoJSON importa`,
 's1bcea0c68ac23efb': `Signum adde`,

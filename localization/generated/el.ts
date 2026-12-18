@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Μη έγκυρο GeoJSON.`,
+'map-load-error': `Δεν ήταν δυνατή η φόρτωση του χάρτη. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.`,
       's10ef8df6dd94e473': `URL προσαρμοσμένων πλακιδίων χάρτη`,
 's126e8d634c216da7': `Εισαγωγή GeoJSON`,
 's1bcea0c68ac23efb': `Προσθήκη καρφίτσας`,

@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ongeldige GeoJSON.`,
+'map-load-error': `Die kaart kon nie gelaai word nie. Gaan jou internetverbinding na.`,
       's10ef8df6dd94e473': `Pasgemaakte teël-URL`,
 's126e8d634c216da7': `Voer GeoJSON in`,
 's1bcea0c68ac23efb': `Voeg merker by`,

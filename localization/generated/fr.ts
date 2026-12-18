@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON non valide.`,
+'map-load-error': `Impossible de charger la carte. Vérifiez votre connexion Internet.`,
       's10ef8df6dd94e473': `URL personnalisée des tuiles`,
 's126e8d634c216da7': `Importer du GeoJSON`,
 's1bcea0c68ac23efb': `Ajouter une épingle`,

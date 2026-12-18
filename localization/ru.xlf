@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Высота</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Не удалось загрузить карту. Проверьте подключение к интернету.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>Некорректный GeoJSON.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

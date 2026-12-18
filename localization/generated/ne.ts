@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON अमान्य छ।`,
+'map-load-error': `नक्सा लोड गर्न सकिएन। आफ्नो इन्टरनेट जडान जाँच गर्नुहोस्।`,
       's10ef8df6dd94e473': `अनुकूलित टाइल URL`,
 's126e8d634c216da7': `GeoJSON आयात गर्नुहोस्`,
 's1bcea0c68ac23efb': `पिन थप्नुहोस्`,

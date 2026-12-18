@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>اونچائی</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>نقشہ لوڈ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن چیک کریں۔</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON درست نہیں ہے۔</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

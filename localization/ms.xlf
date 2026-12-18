@@ -222,6 +222,14 @@
         <source>Height</source>
         <target>Tinggi</target>
       </trans-unit>
+    <trans-unit id="map-load-error">
+        <source>The map could not be loaded. Check your internet connection.</source>
+        <target>Peta tidak dapat dimuatkan. Semak sambungan internet anda.</target>
+      </trans-unit>
+    <trans-unit id="invalid-geojson">
+        <source>Invalid GeoJSON.</source>
+        <target>GeoJSON tidak sah.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

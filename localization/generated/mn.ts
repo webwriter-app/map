@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON буруу байна.`,
+'map-load-error': `Газрын зургийг ачаалж чадсангүй. Интернэт холболтоо шалгана уу.`,
       's10ef8df6dd94e473': `Тусгай хавтангийн URL`,
 's126e8d634c216da7': `GeoJSON импортлох`,
 's1bcea0c68ac23efb': `Тэмдэг нэмэх`,

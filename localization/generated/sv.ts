@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `Ogiltig GeoJSON.`,
+'map-load-error': `Det gick inte att läsa in kartan. Kontrollera internetanslutningen.`,
       's10ef8df6dd94e473': `URL för anpassade kartplattor`,
 's126e8d634c216da7': `Importera GeoJSON`,
 's1bcea0c68ac23efb': `Lägg till stift`,

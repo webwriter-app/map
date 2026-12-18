@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON baliogabea.`,
+'map-load-error': `Ezin izan da mapa kargatu. Egiaztatu Interneteko konexioa.`,
       's10ef8df6dd94e473': `Lauza pertsonalizatuaren URLa`,
 's126e8d634c216da7': `Inportatu GeoJSON`,
 's1bcea0c68ac23efb': `Gehitu marka`,

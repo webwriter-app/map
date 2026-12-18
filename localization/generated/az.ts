@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON etibarsızdır.`,
+'map-load-error': `Xəritəni yükləmək mümkün olmadı. İnternet bağlantınızı yoxlayın.`,
       's10ef8df6dd94e473': `Xüsusi plitənin URL-i`,
 's126e8d634c216da7': `GeoJSON idxal et`,
 's1bcea0c68ac23efb': `Nişan əlavə et`,

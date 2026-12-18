@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON မမှန်ကန်ပါ။`,
+'map-load-error': `မြေပုံကို ဖွင့်၍မရပါ။ သင့်အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။`,
       's10ef8df6dd94e473': `စိတ်ကြိုက် မြေပုံအကွက် URL`,
 's126e8d634c216da7': `GeoJSON သွင်းပါ`,
 's1bcea0c68ac23efb': `ပင် ထည့်ပါ`,

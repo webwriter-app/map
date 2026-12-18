@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON არასწორია.`,
+'map-load-error': `რუკა ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი.`,
       's10ef8df6dd94e473': `მორგებული ფილების URL`,
 's126e8d634c216da7': `GeoJSON-ის იმპორტი`,
 's1bcea0c68ac23efb': `მარკერის დამატება`,

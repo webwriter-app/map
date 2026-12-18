@@ -9,6 +9,8 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
 
     export const templates = {
+'invalid-geojson': `GeoJSON annilys.`,
+'map-load-error': `Ni ellid llwytho’r map. Gwiriwch eich cysylltiad â’r rhyngrwyd.`,
       's10ef8df6dd94e473': `URL teils personol`,
 's126e8d634c216da7': `Mewnforio GeoJSON`,
 's1bcea0c68ac23efb': `Ychwanegu pin`,
